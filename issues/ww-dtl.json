@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-10-20T17:14:52Z",
+  "description": "ZAQ zaq-v99.18 approved by user, explicitly including streamed widget consumption. Extend existing Integration.Response -\u003e Protocol.Response -\u003e Conversation.State -\u003e React path, no ZAQ compile dependency or new transport. Optional tool_steps snapshots replace tool subset; absence preserves, empty clears, unknown stays unknown, terminal prevents late regressions. History preserves public tool steps and durations. Add focused tests and build bundled assets. Work in current clean sibling checkout; no commit/push/PR authorization. Host pin is older; verify via explicit development path override and report release-pin handoff.",
+  "id": "ww-dtl",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Receive and render canonical tool snapshots in live and restored conversations",
+  "type": "task",
+  "updated_at": "2026-10-20T17:14:52Z"
+}
