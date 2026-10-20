@@ -10,11 +10,15 @@
     {
       "text": "Minimal consumer patch implemented in existing Integration.Response, Protocol.Response, Conversation.State and React activity card plus localization; no new transport or ZAQ dependency. Optional public snapshots validated/allowlisted and mapped to UI steps, unknown explicit, sequence/duration retained, omission preserves and empty clears tool subset, terminal facts cannot regress. History carries identical snapshot. 364 tests pass through final mix precommit (strict Credo clean, compile warnings-as-errors); frontend unit 14 pass, tsc and bundled build passed. Cross-project actual host PubSub -\u003e Chat -\u003e UI-state smoke passed with six cases before temporary host override/test was removed per user minimal-host direction. Existing Chromium and Firefox widget response/recovery journeys passed their cases before overall 240s command budget expired; WebKit retry completed 29/29, no assertions changed. Source and rebuilt widget JS remain uncommitted. Host current Git pin is unchanged; separate authorized landing and pin update required. No commit/push/PR authorization inferred.",
       "timestamp": "2026-10-20T17:40:00Z"
+    },
+    {
+      "text": "Completed bounded browser retries: Chromium+Firefox 58/58 and WebKit 29/29 passed (87 existing widget response/recovery/shared-host/conversation cases across engines). No existing assertions changed and no new browser journey authored. Full precommit remains clean at 364 tests, no failures. Consumer release still awaits separate Git authorization; ZAQ pin unchanged and no local-path override retained.",
+      "timestamp": "2026-10-20T18:01:59Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Receive and render canonical tool snapshots in live and restored conversations",
   "type": "task",
-  "updated_at": "2026-10-20T17:40:00Z"
+  "updated_at": "2026-10-20T18:01:59Z"
 }
