@@ -6,9 +6,15 @@
   "description": "ZAQ zaq-v99.18 approved by user, explicitly including streamed widget consumption. Extend existing Integration.Response -\u003e Protocol.Response -\u003e Conversation.State -\u003e React path, no ZAQ compile dependency or new transport. Optional tool_steps snapshots replace tool subset; absence preserves, empty clears, unknown stays unknown, terminal prevents late regressions. History preserves public tool steps and durations. Add focused tests and build bundled assets. Work in current clean sibling checkout; no commit/push/PR authorization. Host pin is older; verify via explicit development path override and report release-pin handoff.",
   "id": "ww-dtl",
   "labels": [],
+  "comments": [
+    {
+      "text": "Minimal consumer patch implemented in existing Integration.Response, Protocol.Response, Conversation.State and React activity card plus localization; no new transport or ZAQ dependency. Optional public snapshots validated/allowlisted and mapped to UI steps, unknown explicit, sequence/duration retained, omission preserves and empty clears tool subset, terminal facts cannot regress. History carries identical snapshot. 364 tests pass through final mix precommit (strict Credo clean, compile warnings-as-errors); frontend unit 14 pass, tsc and bundled build passed. Cross-project actual host PubSub -\u003e Chat -\u003e UI-state smoke passed with six cases before temporary host override/test was removed per user minimal-host direction. Existing Chromium and Firefox widget response/recovery journeys passed their cases before overall 240s command budget expired; WebKit retry completed 29/29, no assertions changed. Source and rebuilt widget JS remain uncommitted. Host current Git pin is unchanged; separate authorized landing and pin update required. No commit/push/PR authorization inferred.",
+      "timestamp": "2026-10-20T17:40:00Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "Receive and render canonical tool snapshots in live and restored conversations",
   "type": "task",
-  "updated_at": "2026-10-20T17:14:55Z"
+  "updated_at": "2026-10-20T17:40:00Z"
 }
