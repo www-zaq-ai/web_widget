@@ -1,6 +1,7 @@
 defmodule WebWidget.Integration.SignedIdentityTest do
   use ExUnit.Case, async: false
   alias WebWidget.Connector.RuntimeConfig
+  alias WebWidget.Embedding.Download
   alias WebWidget.Integration.{BindingStore, SignedIdentity}
   alias WebWidget.Runtime
   alias WebWidget.TestIntegration.Host
@@ -41,6 +42,86 @@ defmodule WebWidget.Integration.SignedIdentityTest do
       id: to_string(config.id),
       page_id: Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false)
     }
+  end
+
+  @tag timeout: 10_000
+  test "an in-flight HTTP session expires even when another chat session renews", ctx do
+    {:ok, proof} = sign(ctx, ttl: 2)
+    {:ok, session} = authenticate(ctx, proof)
+    expiry = session.expires_at
+
+    assert Task.async(fn ->
+             {:ok, chat_proof} = sign(ctx)
+             {:ok, chat} = authenticate(ctx, chat_proof, Ecto.UUID.generate())
+             {:ok, replacement} = sign(ctx)
+             {:ok, renewed} = Runtime.renew(chat, replacement)
+             Runtime.authorized?(renewed)
+           end)
+           |> Task.await()
+
+    owner = self()
+    reference = make_ref()
+    tasks = start_supervised!(Task.Supervisor)
+
+    source =
+      Task.Supervisor.async_nolink(tasks, fn ->
+        send(
+          owner,
+          {:web_attachment_stream, reference, "response.attachment.started",
+           %{source: self(), guard: self()}}
+        )
+
+        send(
+          owner,
+          {:web_attachment_stream, reference, "response.attachment.metadata",
+           %{source: self(), value: %{filename: "file"}}}
+        )
+
+        receive do
+          {:web_attachment_ack, ^reference, ^owner} -> :ok
+        end
+
+        send(
+          owner,
+          {:web_attachment_stream, reference, "response.attachment.chunk",
+           %{source: self(), value: "first"}}
+        )
+
+        receive do
+          {:web_attachment_ack, ^reference, ^owner} -> :ok
+        end
+
+        Process.send_after(
+          self(),
+          :after_expiry,
+          (expiry - System.system_time(:second) + 1) * 1_000
+        )
+
+        receive do
+          :after_expiry -> :ok
+        end
+
+        send(
+          owner,
+          {:web_attachment_stream, reference, "response.attachment.chunk",
+           %{source: self(), value: "second"}}
+        )
+
+        receive do
+          {:web_attachment_cancel, ^reference, ^owner} -> :cancelled
+        end
+      end)
+
+    transfer = %{owner: owner, reference: reference, dispatcher: source.pid}
+
+    assert_raise RuntimeError, "File unavailable", fn ->
+      Download.stream(Plug.Test.conn(:post, "/files"), transfer, fn ->
+        Runtime.authorized?(session)
+      end)
+    end
+
+    assert Task.await(source) == :cancelled
+    refute Runtime.authorized?(session)
   end
 
   test "signed proofs bind sender, widget, issuer, audience and expiry", ctx do

@@ -92,6 +92,32 @@ defmodule WebWidget.Integration.ProtocolTest do
            }
   end
 
+  test "downloads use a fresh request-owned session and a server-created private sink" do
+    {config, _} = runtime()
+    {:ok, session} = Runtime.authenticate(to_string(config.id), Host.proof(config.id))
+
+    event = %{
+      type: "attachment.download",
+      request_id: "download",
+      conversation_id: "conversation",
+      params: %{message_id: "message", attachment_index: 0}
+    }
+
+    Runtime.dispatch(event, session)
+    assert_receive {:ingress, _, %{type: :attachment_download} = command, context, caller}
+    assert command.params == event.params
+    assert caller == self()
+    assert context.options.attachment_sink.owner == self()
+    assert is_reference(context.options.attachment_sink.reference)
+    assert context.options.delivery == nil
+
+    assert {:error, :unknown_fields} =
+             Runtime.dispatch(Map.put(event, :attachment_sink, %{owner: self()}), session)
+
+    assert {:error, :unauthorized} =
+             Task.async(fn -> Runtime.dispatch(event, session) end) |> Task.await()
+  end
+
   test "first-question mapping accepts nil ID, retains context, and preserves acceptance" do
     reply = {:ok, %{type: :conversation_created, conversation_id: "chat-1"}}
     {config, _} = runtime(reply)

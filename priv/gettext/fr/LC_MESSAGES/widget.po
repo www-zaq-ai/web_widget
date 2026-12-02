@@ -4,220 +4,409 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "Connection lost. Reconnecting…"
-msgstr "Connexion perdue. Reconnexion en cours…"
-
-msgid "Reconnecting to recover the response…"
-msgstr "Reconnexion pour récupérer la réponse…"
-
-msgid "Ask a question…"
-msgstr "Posez une question…"
-
-msgid "Ask a follow-up…"
-msgstr "Posez une autre question…"
-
-msgid "Today"
-msgstr "Aujourd’hui"
-
-msgid "Yesterday"
-msgstr "Hier"
-
-msgid "Message"
-msgstr "Message"
-
-msgid "Send message"
-msgstr "Envoyer le message"
-
-msgid "Working…"
-msgstr "En cours…"
-
-msgid "Send"
-msgstr "Envoyer"
-
-msgid "Open conversation"
-msgstr "Ouvrir la conversation"
-
-msgid "Conversations"
-msgstr "Conversations"
-
-msgid "New chat"
-msgstr "Nouvelle conversation"
-
-msgid "Your conversations"
-msgstr "Vos conversations"
-
-msgid "Conversation history"
-msgstr "Historique des conversations"
-
-msgid "No conversations yet."
-msgstr "Aucune conversation pour le moment."
-
-msgid "Here to help you find your next step"
-msgstr "Pour vous aider à trouver la prochaine étape"
-
-msgid "Assistant is working…"
-msgstr "L’assistant travaille…"
-
-msgid "Close chat"
-msgstr "Fermer la discussion"
-
-msgid "Conversation"
-msgstr "Conversation"
-
-msgid "How can I help?"
-msgstr "Comment puis-je vous aider ?"
-
-msgid "Start a new conversation or choose one from your history."
-msgstr "Commencez une conversation ou choisissez-en une dans votre historique."
-
-msgid "Latest messages"
-msgstr "Derniers messages"
-
-msgid "Assistant"
-msgstr "Assistant"
-
-msgid "Writing response"
-msgstr "Rédaction de la réponse"
-
-msgid "Working with tools"
-msgstr "Utilisation des outils"
-
-msgid "Preparing your answer"
-msgstr "Préparation de votre réponse"
-
-msgid "Couldn't finish this response"
-msgstr "Impossible de terminer cette réponse"
-
-msgid "You can send another message below."
-msgstr "Vous pouvez envoyer un autre message ci-dessous."
-
-msgid "Activity needs attention"
-msgstr "Une activité nécessite votre attention"
-
-msgid "Working on your request"
-msgstr "Traitement de votre demande"
-
-msgid "View response activity"
-msgstr "Voir les étapes de la réponse"
-
-msgid "Response activity"
-msgstr "Étapes de la réponse"
-
-msgid "Tool call"
-msgstr "Appel d’outil"
-
-msgid "Tool result"
-msgstr "Résultat de l’outil"
-
-msgid "Reasoning"
-msgstr "Raisonnement"
-
-msgid "Activity"
-msgstr "Activité"
-
-msgid "Running"
-msgstr "En cours"
-
-msgid "Done"
-msgstr "Terminé"
-
-msgid "Failed"
-msgstr "Échec"
-
-msgid "Progress"
-msgstr "Progression"
-
-msgid "Error details"
-msgstr "Détails de l’erreur"
-
-msgid "Result"
-msgstr "Résultat"
-
-msgid "Waiting for the tool to return a result…"
-msgstr "En attente du résultat de l’outil…"
-
-msgid "This step could not be completed."
-msgstr "Cette étape n’a pas pu être terminée."
-
-msgid "This step finished without additional output."
-msgstr "Cette étape est terminée sans résultat supplémentaire."
-
-msgid "Unable to complete response"
-msgstr "Impossible de terminer la réponse"
-
-msgid "Connection interrupted. Please try again."
-msgstr "Connexion interrompue. Veuillez réessayer."
-
-msgid "Unable to send. Please try again."
-msgstr "Impossible d’envoyer. Veuillez réessayer."
-
-msgid "Unable to change conversations."
-msgstr "Impossible de changer de conversation."
-
-msgid "Widget unavailable."
-msgstr "Widget indisponible."
-
-msgid "No conversation to reopen."
-msgstr "Aucune conversation à rouvrir."
-
-msgid "Conversation switching is unavailable."
-msgstr "Le changement de conversation est indisponible."
-
-msgid "Wait for the current response before switching chats."
-msgstr "Attendez la réponse en cours avant de changer de conversation."
-
-msgid "Conversation unavailable."
-msgstr "Conversation indisponible."
-
-msgid "Unable to open this conversation."
-msgstr "Impossible d’ouvrir cette conversation."
-
-msgid "Wait for the current response or enable multiple conversations."
-msgstr "Attendez la réponse en cours ou activez les conversations multiples."
-
-msgid "Invalid widget context."
-msgstr "Contexte du widget invalide."
-
-msgid "Reload the widget to change context."
-msgstr "Rechargez le widget pour changer de contexte."
-
-msgid "Widget context with user_id is required."
-msgstr "Un contexte avec user_id est requis."
-
-msgid "Please wait for the current response."
-msgstr "Veuillez attendre la réponse en cours."
-
-msgid "Enter a message of 1–2000 characters."
-msgstr "Saisissez un message de 1 à 2000 caractères."
-
-msgid "Unable to initialize chat. Please try again."
-msgstr "Impossible de démarrer la discussion. Veuillez réessayer."
-
-msgid "Enter a text message."
-msgstr "Saisissez un message texte."
-
-msgid "Unable to load conversations. Please try again."
-msgstr "Impossible de charger les conversations. Veuillez réessayer."
-
-msgid "Unable to send your message. Please try again."
-msgstr "Impossible d’envoyer votre message. Veuillez réessayer."
-
+#: lib/web_widget_web/localization.ex:139
+#, elixir-autogen, elixir-format
 msgid "%{completed} of %{total} completed"
 msgstr "%{completed} sur %{total} terminées"
 
-msgid "%{failed} failed · %{completed} completed"
-msgstr "%{failed} en échec · %{completed} terminées"
-
+#: lib/web_widget_web/localization.ex:132
+#, elixir-autogen, elixir-format
 msgid "%{count} step completed"
 msgid_plural "%{count} steps completed"
 msgstr[0] "%{count} étape terminée"
 msgstr[1] "%{count} étapes terminées"
 
+#: lib/web_widget_web/localization.ex:144
+#, elixir-autogen, elixir-format
+msgid "%{failed} failed · %{completed} completed"
+msgstr "%{failed} en échec · %{completed} terminées"
+
+#: lib/web_widget_web/localization.ex:61
+#, elixir-autogen, elixir-format
+msgid "Activity"
+msgstr "Activité"
+
+#: lib/web_widget_web/localization.ex:54
+#, elixir-autogen, elixir-format
+msgid "Activity needs attention"
+msgstr "Une activité nécessite votre attention"
+
+#: lib/web_widget_web/localization.ex:9
+#, elixir-autogen, elixir-format
+msgid "Ask a follow-up…"
+msgstr "Posez une autre question…"
+
+#: lib/web_widget_web/localization.ex:8
+#, elixir-autogen, elixir-format
+msgid "Ask a question…"
+msgstr "Posez une question…"
+
+#: lib/web_widget_web/localization.ex:40
+#, elixir-autogen, elixir-format
+msgid "Assistant"
+msgstr "Assistant"
+
+#: lib/web_widget_web/localization.ex:33
+#, elixir-autogen, elixir-format
+msgid "Assistant is working…"
+msgstr "L’assistant travaille…"
+
+#: lib/web_widget_web/localization.ex:34
+#, elixir-autogen, elixir-format
+msgid "Close chat"
+msgstr "Fermer la discussion"
+
+#: lib/web_widget_web/localization.ex:78
+#, elixir-autogen, elixir-format
+msgid "Connection interrupted. Please try again."
+msgstr "Connexion interrompue. Veuillez réessayer."
+
+#: lib/web_widget_web/localization.ex:35
+#, elixir-autogen, elixir-format
+msgid "Conversation"
+msgstr "Conversation"
+
+#: lib/web_widget_web/localization.ex:29
+#, elixir-autogen, elixir-format
+msgid "Conversation history"
+msgstr "Historique des conversations"
+
+#: lib/web_widget_web/localization.ex:91
+#, elixir-autogen, elixir-format
+msgid "Conversation switching is unavailable."
+msgstr "Le changement de conversation est indisponible."
+
+#: lib/web_widget_web/localization.ex:94
+#, elixir-autogen, elixir-format
+msgid "Conversation unavailable."
+msgstr "Conversation indisponible."
+
+#: lib/web_widget_web/localization.ex:26
+#, elixir-autogen, elixir-format
+msgid "Conversations"
+msgstr "Conversations"
+
+#: lib/web_widget_web/localization.ex:51
+#, elixir-autogen, elixir-format
+msgid "Couldn't finish this response"
+msgstr "Impossible de terminer cette réponse"
+
+#: lib/web_widget_web/localization.ex:63
+#, elixir-autogen, elixir-format
+msgid "Done"
+msgstr "Terminé"
+
+#: lib/web_widget_web/localization.ex:107
+#, elixir-autogen, elixir-format
+msgid "Enter a message of 1–2000 characters."
+msgstr "Saisissez un message de 1 à 2000 caractères."
+
+#: lib/web_widget_web/localization.ex:110
+#, elixir-autogen, elixir-format
+msgid "Enter a text message."
+msgstr "Saisissez un message texte."
+
+#: lib/web_widget_web/localization.ex:68
+#, elixir-autogen, elixir-format
+msgid "Error details"
+msgstr "Détails de l’erreur"
+
+#: lib/web_widget_web/localization.ex:64
+#, elixir-autogen, elixir-format
+msgid "Failed"
+msgstr "Échec"
+
+#: lib/web_widget_web/localization.ex:32
+#, elixir-autogen, elixir-format
+msgid "Here to help you find your next step"
+msgstr "Pour vous aider à trouver la prochaine étape"
+
+#: lib/web_widget_web/localization.ex:36
+#, elixir-autogen, elixir-format
+msgid "How can I help?"
+msgstr "Comment puis-je vous aider ?"
+
+#: lib/web_widget_web/localization.ex:99
+#, elixir-autogen, elixir-format
+msgid "Invalid widget context."
+msgstr "Contexte du widget invalide."
+
+#: lib/web_widget_web/localization.ex:39
+#, elixir-autogen, elixir-format
+msgid "Latest messages"
+msgstr "Derniers messages"
+
+#: lib/web_widget_web/localization.ex:12
+#, elixir-autogen, elixir-format
+msgid "Message"
+msgstr "Message"
+
+#: lib/web_widget_web/localization.ex:27
+#, elixir-autogen, elixir-format
+msgid "New chat"
+msgstr "Nouvelle conversation"
+
+#: lib/web_widget_web/localization.ex:89
+#, elixir-autogen, elixir-format
+msgid "No conversation to reopen."
+msgstr "Aucune conversation à rouvrir."
+
+#: lib/web_widget_web/localization.ex:30
+#, elixir-autogen, elixir-format
+msgid "No conversations yet."
+msgstr "Aucune conversation pour le moment."
+
+#: lib/web_widget_web/localization.ex:25
+#, elixir-autogen, elixir-format
+msgid "Open conversation"
+msgstr "Ouvrir la conversation"
+
+#: lib/web_widget_web/localization.ex:105
+#, elixir-autogen, elixir-format
+msgid "Please wait for the current response."
+msgstr "Veuillez attendre la réponse en cours."
+
+#: lib/web_widget_web/localization.ex:50
+#, elixir-autogen, elixir-format
+msgid "Preparing your answer"
+msgstr "Préparation de votre réponse"
+
+#: lib/web_widget_web/localization.ex:67
+#, elixir-autogen, elixir-format
+msgid "Progress"
+msgstr "Progression"
+
+#: lib/web_widget_web/localization.ex:60
+#, elixir-autogen, elixir-format
+msgid "Reasoning"
+msgstr "Raisonnement"
+
+#: lib/web_widget_web/localization.ex:101
+#, elixir-autogen, elixir-format
+msgid "Reload the widget to change context."
+msgstr "Rechargez le widget pour changer de contexte."
+
+#: lib/web_widget_web/localization.ex:57
+#, elixir-autogen, elixir-format
+msgid "Response activity"
+msgstr "Étapes de la réponse"
+
+#: lib/web_widget_web/localization.ex:69
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr "Résultat"
+
+#: lib/web_widget_web/localization.ex:62
+#, elixir-autogen, elixir-format
+msgid "Running"
+msgstr "En cours"
+
+#: lib/web_widget_web/localization.ex:24
+#, elixir-autogen, elixir-format
+msgid "Send"
+msgstr "Envoyer"
+
+#: lib/web_widget_web/localization.ex:13
+#, elixir-autogen, elixir-format
+msgid "Send message"
+msgstr "Envoyer le message"
+
+#: lib/web_widget_web/localization.ex:38
+#, elixir-autogen, elixir-format
+msgid "Start a new conversation or choose one from your history."
+msgstr "Commencez une conversation ou choisissez-en une dans votre historique."
+
+#: lib/web_widget_web/localization.ex:73
+#, elixir-autogen, elixir-format
+msgid "This step could not be completed."
+msgstr "Cette étape n’a pas pu être terminée."
+
+#: lib/web_widget_web/localization.ex:75
+#, elixir-autogen, elixir-format
+msgid "This step finished without additional output."
+msgstr "Cette étape est terminée sans résultat supplémentaire."
+
+#: lib/web_widget_web/localization.ex:10
+#, elixir-autogen, elixir-format
+msgid "Today"
+msgstr "Aujourd’hui"
+
+#: lib/web_widget_web/localization.ex:58
+#, elixir-autogen, elixir-format
+msgid "Tool call"
+msgstr "Appel d’outil"
+
+#: lib/web_widget_web/localization.ex:59
+#, elixir-autogen, elixir-format
+msgid "Tool result"
+msgstr "Résultat de l’outil"
+
+#: lib/web_widget_web/localization.ex:87
+#, elixir-autogen, elixir-format
+msgid "Unable to change conversations."
+msgstr "Impossible de changer de conversation."
+
+#: lib/web_widget_web/localization.ex:76
+#, elixir-autogen, elixir-format
+msgid "Unable to complete response"
+msgstr "Impossible de terminer la réponse"
+
+#: lib/web_widget_web/localization.ex:109
+#, elixir-autogen, elixir-format
+msgid "Unable to initialize chat. Please try again."
+msgstr "Impossible de démarrer la discussion. Veuillez réessayer."
+
+#: lib/web_widget_web/localization.ex:112
+#, elixir-autogen, elixir-format
+msgid "Unable to load conversations. Please try again."
+msgstr "Impossible de charger les conversations. Veuillez réessayer."
+
+#: lib/web_widget_web/localization.ex:96
+#, elixir-autogen, elixir-format
+msgid "Unable to open this conversation."
+msgstr "Impossible d’ouvrir cette conversation."
+
+#: lib/web_widget_web/localization.ex:114
+#, elixir-autogen, elixir-format
+msgid "Unable to send your message. Please try again."
+msgstr "Impossible d’envoyer votre message. Veuillez réessayer."
+
+#: lib/web_widget_web/localization.ex:85
+#, elixir-autogen, elixir-format
+msgid "Unable to send. Please try again."
+msgstr "Impossible d’envoyer. Veuillez réessayer."
+
+#: lib/web_widget_web/localization.ex:56
+#, elixir-autogen, elixir-format
+msgid "View response activity"
+msgstr "Voir les étapes de la réponse"
+
+#: lib/web_widget_web/localization.ex:93
+#, elixir-autogen, elixir-format
+msgid "Wait for the current response before switching chats."
+msgstr "Attendez la réponse en cours avant de changer de conversation."
+
+#: lib/web_widget_web/localization.ex:98
+#, elixir-autogen, elixir-format
+msgid "Wait for the current response or enable multiple conversations."
+msgstr "Attendez la réponse en cours ou activez les conversations multiples."
+
+#: lib/web_widget_web/localization.ex:71
+#, elixir-autogen, elixir-format
+msgid "Waiting for the tool to return a result…"
+msgstr "En attente du résultat de l’outil…"
+
+#: lib/web_widget_web/localization.ex:103
+#, elixir-autogen, elixir-format
+msgid "Widget context with user_id is required."
+msgstr "Un contexte avec user_id est requis."
+
+#: lib/web_widget_web/localization.ex:88
+#, elixir-autogen, elixir-format
+msgid "Widget unavailable."
+msgstr "Widget indisponible."
+
+#: lib/web_widget_web/localization.ex:55
+#, elixir-autogen, elixir-format
+msgid "Working on your request"
+msgstr "Traitement de votre demande"
+
+#: lib/web_widget_web/localization.ex:49
+#, elixir-autogen, elixir-format
+msgid "Working with tools"
+msgstr "Utilisation des outils"
+
+#: lib/web_widget_web/localization.ex:17
+#, elixir-autogen, elixir-format
+msgid "Working…"
+msgstr "En cours…"
+
+#: lib/web_widget_web/localization.ex:48
+#, elixir-autogen, elixir-format
+msgid "Writing response"
+msgstr "Rédaction de la réponse"
+
+#: lib/web_widget_web/localization.ex:11
+#, elixir-autogen, elixir-format
+msgid "Yesterday"
+msgstr "Hier"
+
+#: lib/web_widget_web/localization.ex:53
+#, elixir-autogen, elixir-format
+msgid "You can send another message below."
+msgstr "Vous pouvez envoyer un autre message ci-dessous."
+
+#: lib/web_widget_web/localization.ex:28
+#, elixir-autogen, elixir-format
+msgid "Your conversations"
+msgstr "Vos conversations"
+
+#: lib/web_widget_web/localization.ex:14
+#, elixir-autogen, elixir-format
+msgid "Connection lost. Reconnecting…"
+msgstr "Connexion perdue. Reconnexion en cours…"
+
+#: lib/web_widget_web/localization.ex:16
+#, elixir-autogen, elixir-format
+msgid "Reconnecting to recover the response…"
+msgstr "Reconnexion pour récupérer la réponse…"
+
+#: lib/web_widget_web/localization.ex:80
+#, elixir-autogen, elixir-format
 msgid "Submission acknowledgement timed out. Its outcome is unknown. Restore the conversation before sending again."
 msgstr "Le délai d’accusé de réception de l’envoi est dépassé. Son résultat est inconnu. Restaurez la conversation avant d’envoyer un autre message."
 
+#: lib/web_widget_web/localization.ex:18
+#, elixir-autogen
 msgid "Sending…"
 msgstr "Envoi…"
 
+#: lib/web_widget_web/localization.ex:41
+#, elixir-autogen
+msgid "Download"
+msgstr "Télécharger"
+
+#: lib/web_widget_web/localization.ex:46
+#, elixir-autogen
+msgid "Downloading…"
+msgstr "Téléchargement…"
+
+#: lib/web_widget_web/localization.ex:47
+#, elixir-autogen
+msgid "File unavailable"
+msgstr "Fichier indisponible"
+
+#: lib/web_widget_web/localization.ex:20
+#, elixir-autogen
 msgid "Submission outcome is unknown. Restore the conversation before sending again."
 msgstr "Le résultat de l’envoi est inconnu. Restaurez la conversation avant d’envoyer un autre message."
+
+#: lib/web_widget_web/localization.ex:44
+#, elixir-autogen, elixir-format
+msgid "Attached files"
+msgstr "Fichiers joints"
+
+#: lib/web_widget_web/localization.ex:43
+#, elixir-autogen, elixir-format
+msgid "Close preview"
+msgstr "Fermer l’aperçu"
+
+#: lib/web_widget_web/localization.ex:42
+#, elixir-autogen, elixir-format
+msgid "Preview"
+msgstr "Aperçu"
+
+#: lib/web_widget_web/localization.ex:45
+#, elixir-autogen, elixir-format
+msgid "Preview unavailable. Download the file to open it."
+msgstr "Aperçu indisponible. Téléchargez le fichier pour l’ouvrir."
+
+#: lib/web_widget_web/localization.ex:66
+#, elixir-autogen, elixir-format
+msgid "Tool outcome unavailable"
+msgstr ""
+
+#: lib/web_widget_web/localization.ex:65
+#, elixir-autogen, elixir-format
+msgid "Unknown"
+msgstr ""

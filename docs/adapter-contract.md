@@ -36,6 +36,78 @@ hooks, without `%Zaq.*{}` struct literals in the package. ZAQ never constructs
 
 ## Runtime integration
 
+### Delivered file downloads
+
+The package owns a native POST download route inside the installed widget
+macro/session/CSRF pipeline:
+`/:widget_id/files/:conversation_id/:message_id/:attachment_index` beneath the
+actual root/custom/scoped widget prefix. Existing backend disconnect credentials
+and the deferred People portal are separate authentication contracts.
+
+The iframe submits its current transient signed identity `token`, bound `page_id`
+and scoped CSRF token only in the form body. It chooses a same-origin action from
+its installed page path; host descriptors supply no file URL. The endpoint checks
+Origin, existing cookie/CSRF and page binding, then obtains a fresh HTTP-owned
+session using `Runtime.authenticate/3`. `Runtime.dispatch/2` and Protocol construct
+an `attachment_download` command through host hooks and `sink_mfa`; the package
+has no source/provider/ZAQ-internal dependency. The trusted host Context receives
+`attachment_sink: %{owner: self(), reference: make_ref()}` from Protocol, never
+from browser event fields. Download commands require no chat PubSub binding.
+
+The host returns `{:ok, %{attachment_stream: %{owner: pid, reference: ref,
+dispatcher: pid}}}` only to the HTTP caller. Private direct messages use
+`{:web_attachment_stream, ref, type, payload}` with `response.attachment.started`
+(source/guard), `.metadata` (source/value), `.chunk` (source/binary value), and one
+outer-dispatcher `.complete` or `.failed`. Metadata/chunks wait for
+`{:web_attachment_ack, ref, original_owner}`. Cancellation goes to each announced
+guard as `{:web_attachment_cancel, ref, original_owner}`. These server-only terms
+never enter LiveView diffs, browser descriptors or shared PubSub. Hosts own current
+message/source authorization and source cleanup across nodes.
+
+The request process retains the Session and rechecks `Runtime.authorized?/1`
+before each output chunk. HTTP first-byte/read and source acknowledgement
+waits are bounded to 30 seconds. Every terminal path settles the dispatcher,
+including errors before a source announcement; normal nested source termination
+is not completion. The response begins only at the first file chunk or successful
+empty completion, with safe attachment headers and no speculative Content-Length.
+In-flight sessions retain the original proof expiry: independent LiveView renewal
+does not extend them. Expiry/revocation/runtime replacement aborts the next output check and releases
+source work; an idle source remains bounded by the receive deadline. Retry is an
+explicit fresh download, with no range/resume.
+
+Live completions/history carry at most 128 public descriptors: `name`, `mime_type`,
+optional `size`, saved `message_id`, original zero-based `attachment_index` and
+boolean `downloadable`. Normalization discards source attributes, host file URLs,
+handles and credentials. Unavailable metadata remains visible.
+
+React uses native form/Content-Disposition saving. It never reads a file-sized
+Blob or base64 body. Current credentials are read after the CSRF prerequisite,
+submitted inputs are cleared/removed, and temporary target/cleanup handles are
+released. A private target shows safe denial feedback while preserving chat;
+once native saving starts, browser download UI owns progress/failure/completion.
+A page cannot observe all native outcomes. Sandboxed embedders must permit forms
+and downloads. Compatible package publication/pinning and actual feature UX/E2E
+acceptance remain host handoff gates, separate from transport probes.
+
+Cards use package-local file/download icons, tokens and localization. One to three
+files share the available row without horizontal overflow; four or more retain
+three visible positions and scroll horizontally. Full filenames remain in
+accessible button names. The strip supports focus/keyboard scrolling without
+widening the page.
+
+Preview uses a native dialog and a stable, initially named iframe. The shared
+form helper posts `preview=1` with the same current proof/page/CSRF body and exact
+message/index target; it does not fetch a Blob or create another endpoint.
+The HTTP consumer reauthorizes normally and permits inline PDF, PNG/JPEG/GIF/WebP,
+plain text and markdown presented as plain text. HTML/SVG and other types return
+safe unavailable feedback with a separate Download action. The nested preview
+response alone adds the widget origin to frame ancestors while retaining every
+configured parent origin; ordinary widget-page policy is unchanged. The dialog
+keeps chat mounted; closing aborts prerequisites/navigation and releases the old
+target so reopening another file cannot retain stale content. The page does not
+claim observable download completion. Chromium transport/preview probes are
+separate from the human UX/E2E and broader browser acceptance gates.
+
 ### Public host adapter (PR #24 / issue #23)
 
 Generic hosts register `WebWidget.HostAdapter`. Its public callbacks are:

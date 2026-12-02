@@ -62,6 +62,10 @@ defmodule WebWidget.Router do
         get "/:widget_id/session", WebWidget.Embedding.SessionBootstrap, [],
           private: %{web_widget_session_bootstrap: true}
 
+        post "/:widget_id/files/:conversation_id/:message_id/:attachment_index",
+             WebWidget.Embedding.Download,
+             [], private: %{web_widget_download_prefix: unquote(prefix)}
+
         LiveViewRouter.live_session unquote(session),
           layout: false,
           root_layout: {WebWidgetWeb.Layouts, :widget} do
