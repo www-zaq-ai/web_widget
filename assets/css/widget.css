@@ -22,6 +22,22 @@
   }
 }
 
+.zaq-delivered-attachments { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; min-width: 0; margin-block: 12px; }
+.zaq-attachment-grid { --zaq-file-row-height: 80px; --zaq-file-grid-gap: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: var(--zaq-file-row-height); gap: var(--zaq-file-grid-gap); width: 100%; min-width: 0; }
+.zaq-attachment-grid > [role="listitem"] { min-width: 0; }
+.zaq-attachment-grid [data-slot="message-attachments"] { height: 100%; min-width: 0; max-width: 100%; }
+.zaq-attachment-grid [data-slot="message-attachments"] > :is(button, div) { height: 100%; min-width: 0; }
+.zaq-attachment-more { margin-top: 22px; height: 36px; min-width: 44px; padding-inline: 8px; }
+.zaq-attachment-grid-expanded { max-height: calc(2.5 * var(--zaq-file-row-height) + 2 * var(--zaq-file-grid-gap)); min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
+.zaq-attachment-card { position: relative; container-type: inline-size; height: 100%; min-width: 0; }
+.zaq-attachment-card[data-downloadable="true"] [data-slot="message-attachments"] > button > span:last-child > span:last-child { padding-inline-end: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zaq-attachment-download { position: absolute; inset-inline-end: 4px; bottom: 4px; width: 28px; height: 28px; color: var(--zaq-widget-muted); }
+@container (max-width: 120px) {
+  .zaq-attachment-card [data-slot="message-attachments"] > :is(button, div) { padding-inline: 6px; column-gap: 4px; }
+  .zaq-attachment-card [data-slot="message-attachments"] > :is(button, div) > span:first-child { width: 24px; height: 24px; }
+}
+.zaq-file-preview-frame { width: 100%; height: min(640px, 70dvh); border: 0; background: white; }
+
 html:has(.zaq-widget-page), body.zaq-widget-page { background: transparent; color-scheme: light dark; }
 body.zaq-widget-page { margin: 0; overflow: hidden; }
 .zaq-widget { font-family: var(--zaq-widget-font-family); color: var(--zaq-widget-text); box-sizing: border-box; }

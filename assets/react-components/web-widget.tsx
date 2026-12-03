@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentPropsWithoutRef } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentPropsWithoutRef } from "react";
 import { useLiveReact } from "live_react";
 import {
   AssistantRuntimeProvider,
@@ -16,6 +16,13 @@ import { connectionSnapshot, subscribeConnection } from "../js/widget-connection
 import { ConversationProgress, WorkingIndicator } from "./working-indicator";
 import { SubmissionController } from "../js/submission";
 import { AcknowledgedComposer } from "./acknowledged-composer";
+import { currentIdentityToken } from "../js/widget-bootstrap";
+import { widgetSessionToken } from "../js/widget-session";
+import { downloadDeliveredFile, previewDeliveredFile, type AttachmentReference } from "../js/delivered-file";
+import { MessageAttachments, type MessageAttachmentItem } from "./assistant-ui/message-attachment";
+import { AttachmentPreviewDialog } from "./assistant-ui/attachment-preview";
+import { Button } from "./assistant-ui/button";
+import { DownloadIcon, Loader2Icon } from "lucide-react";
 
 type Mode = "launcher" | "conversation";
 type Step = {
@@ -28,7 +35,8 @@ type Step = {
   duration_ms?: number;
 };
 type Activity = { complete: string; running: string; failed: string };
-type Message = { activity?: Activity; timestamp?: string; dateSeparator?: string; id: string; role: "user" | "assistant"; content: string; steps?: Step[]; status?: "running" | "complete" | "failed"; error?: string | null };
+type Attachment = AttachmentReference & { name: string; mime_type: string; size: number | null };
+type Message = { activity?: Activity; timestamp?: string; dateSeparator?: string; id: string; role: "user" | "assistant"; content: string; attachments?: Attachment[]; steps?: Step[]; status?: "running" | "complete" | "failed"; error?: string | null };
 type Config = {
   locale: string;
   theme: "auto" | "light" | "dark";
@@ -40,12 +48,13 @@ type Config = {
   max_length: number;
 };
 type ConversationSummary = { id: string; title: string };
-type Props = { canReopen?: boolean; conversations?: ConversationSummary[]; conversationId?: string | null; mode: Mode; messages: Message[]; isRunning: boolean; submissionPending?: boolean; submissionBlocked?: boolean; isTyping: boolean; authenticationPending?: boolean; responseError?: string | null; config: Config };
+type Props = { canReopen?: boolean; conversations?: ConversationSummary[]; conversationId?: string | null; filePageId?: string | null; mode: Mode; messages: Message[]; isRunning: boolean; submissionPending?: boolean; submissionBlocked?: boolean; isTyping: boolean; authenticationPending?: boolean; responseError?: string | null; config: Config };
 type MessageDelta = { conversation_id: string; id: string; delta: string };
 type MessageReset = { all?: boolean; conversation_id?: string | null; id?: string };
 const messageKey = (conversationId: string | null, id: string) => JSON.stringify([conversationId, id]);
 
 const I18n = createContext<Pick<Config, "locale" | "strings"> | null>(null);
+const FileSession = createContext<{ pageId?: string | null; conversationId?: string | null }>({});
 function useI18n() {
   const value = useContext(I18n);
   if (!value) throw new Error("Missing widget localization");
@@ -56,7 +65,7 @@ const convertMessage = (message: Message, fallbackError: string): ThreadMessageL
   id: message.id,
   role: message.role,
   content: message.content,
-  metadata: { custom: { activity: message.activity, steps: message.steps, error: message.error, hasContent: message.content.length > 0, timestamp: message.timestamp, dateSeparator: message.dateSeparator } },
+  metadata: { custom: { activity: message.activity, attachments: message.attachments, steps: message.steps, error: message.error, hasContent: message.content.length > 0, timestamp: message.timestamp, dateSeparator: message.dateSeparator } },
   ...(message.role === "assistant" && {
     status: message.status === "running"
       ? { type: "running" as const }
@@ -78,7 +87,7 @@ function dateLabel(timestamp: string, locale: string, t: Record<string, string>)
   return date.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
 }
 
-export function WebWidget({ mode, messages, isRunning, submissionPending = isRunning, submissionBlocked = false, isTyping, authenticationPending = false, responseError, config, conversations = [], conversationId = null, canReopen = false }: Props) {
+export function WebWidget({ mode, messages, isRunning, submissionPending = isRunning, submissionBlocked = false, isTyping, authenticationPending = false, responseError, config, conversations = [], conversationId = null, filePageId = null, canReopen = false }: Props) {
   const { pushEvent } = useLiveReact();
   const t = config.strings;
   const connection = useSyncExternalStore(subscribeConnection, connectionSnapshot);
@@ -216,7 +225,7 @@ export function WebWidget({ mode, messages, isRunning, submissionPending = isRun
   };
 
   return (
-    <I18n.Provider value={config}><AssistantRuntimeProvider runtime={runtime}>
+    <I18n.Provider value={config}><FileSession.Provider value={{ pageId: filePageId, conversationId }}><AssistantRuntimeProvider runtime={runtime}>
       <ThreadPrimitive.Root ref={root} className="zaq-widget" data-mode={mode} data-language={config.locale} data-theme={config.theme} data-conversation-id={conversationId ?? ""} data-reconnecting={!connection.ready} style={{ colorScheme: config.theme === "auto" ? "light dark" : config.theme }} data-multiple-conversations={!!config.multiple_conversations} data-calendar-day={today} aria-label={config.title}>
         {mode === "conversation" && config.multiple_conversations && <ConversationSidebar conversations={conversations} selectedId={conversationId} disabled={submitting || isRunning || !connection.ready} onSelect={id => changeConversation("widget.conversation.select", { id })} onNew={() => changeConversation("widget.conversation.new")} />}
         <div className="zaq-chat-main" key="chat-main">
@@ -225,7 +234,7 @@ export function WebWidget({ mode, messages, isRunning, submissionPending = isRun
         <FloatingComposer key="composer" mode={mode} config={config} busy={submitting || submissionPending || submissionBlocked || submissionUnknown || authenticationPending} sending={submitting} draftLocked={submitting} onSend={sendDraft} recoveringResponse={submitting || submissionPending || isRunning} error={submission.error || error || responseError || null} />
         </div>
       </ThreadPrimitive.Root>
-    </AssistantRuntimeProvider></I18n.Provider>
+    </AssistantRuntimeProvider></FileSession.Provider></I18n.Provider>
   );
 }
 
@@ -322,10 +331,107 @@ function AssistantMessage() {
         <MessagePrimitive.Parts components={{ Text: AssistantMarkdown }} />
       </div>
       <MessageTime />
+      <DeliveredAttachments />
       {running && <WorkingIndicator label={hasContent ? t["Writing response"] : activeTools ? t["Working with tools"] : t["Preparing your answer"]} />}
       {error && <div className="zaq-response-error" role="alert"><ActivityIcon kind="failed" /><div><strong>{t["Couldn't finish this response"]}</strong><TextMessagePartProvider text={error}><AssistantMarkdown /></TextMessagePartProvider><span>{t["You can send another message below."]}</span></div></div>}
     </MessagePrimitive.Root></>
   );
+}
+
+function DeliveredAttachments() {
+  const attachments = useAuiState(s => s.message.metadata.custom.attachments) as Attachment[] | undefined;
+  const { strings: t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const grid = useRef<HTMLDivElement>(null);
+  const expanded = open && (attachments?.length || 0) > 3;
+  useLayoutEffect(() => { if (grid.current) grid.current.scrollTop = 0; }, [expanded]);
+  if (!attachments?.length) return null;
+  return <div className="zaq-delivered-attachments">
+    <div ref={grid} id={id} role="list" tabIndex={expanded ? 0 : undefined} className={expanded ? "zaq-attachment-grid zaq-attachment-grid-expanded" : "zaq-attachment-grid"} aria-label={t["Attached files"]}>
+      {(expanded ? attachments : attachments.slice(0, 3)).map(file => <div role="listitem" key={file.message_id + ":" + file.attachment_index}><DeliveredFile file={file} /></div>)}
+    </div>
+    {attachments.length > 3 && <Button type="button" variant="outline" className="zaq-attachment-more" aria-expanded={expanded} aria-controls={id} aria-label={`${t["More files"]} (${attachments.length - 3})`} onClick={() => setOpen(value => !value)}>+{attachments.length - 3}</Button>}
+  </div>;
+}
+
+function DeliveredFile({ file }: { file: Attachment }) {
+  const { strings: t, locale } = useI18n();
+  const session = useContext(FileSession);
+  const [busy, setBusy] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const attachment = useRef<HTMLDivElement>(null);
+  const downloads = useRef(new Set<() => void>());
+  useEffect(() => () => { for (const cleanup of downloads.current) cleanup(); }, []);
+  const download = async () => {
+    setBusy(true);
+    setUnavailable(false);
+    try {
+      const cleanup = await downloadDeliveredFile({ ...session, currentToken: currentIdentityToken, attachment: file }, {
+        csrf: signal => widgetSessionToken(`${location.pathname.replace(/\/$/, "")}/session`, { verifyOnly: true, signal }),
+        onUnavailable: () => setUnavailable(true),
+        onDispose: cleanup => downloads.current.delete(cleanup),
+      });
+      downloads.current.add(cleanup);
+    } catch {
+      setUnavailable(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const item: MessageAttachmentItem = {
+    id: file.message_id + ":" + file.attachment_index,
+    name: file.name,
+    mimeType: file.mime_type,
+    kind: file.mime_type.startsWith("image/") ? "image"
+      : file.mime_type === "application/pdf" || file.mime_type.startsWith("text/") || file.mime_type.startsWith("application/vnd.google-apps.") ? "document" : "file",
+    size: file.size == null ? file.mime_type : new Intl.NumberFormat(locale, { style: "unit", unit: "byte" }).format(file.size),
+  };
+  return <>
+    <div className="zaq-attachment-card" data-downloadable={file.downloadable}>
+      <MessageAttachments ref={attachment} attachments={[item]} onOpen={file.downloadable ? () => setPreview(true) : undefined} title={file.name} aria-label={`${t["Preview"]} ${file.name}`} />
+      {file.downloadable && <Button type="button" variant="ghost" size="icon" className="zaq-attachment-download" disabled={busy} aria-busy={busy} onClick={download} aria-label={`${t["Download"]} ${file.name}`} title={`${t["Download"]} ${file.name}`}>{busy ? <Loader2Icon className="animate-spin" /> : <DownloadIcon />}</Button>}
+    </div>
+    {!file.downloadable && <span>{t["File unavailable"]}</span>}
+    {unavailable && !preview && <span role="alert">{t["File unavailable"]}</span>}
+    {preview && <AttachmentPreview file={file} onClose={() => setPreview(false)} onDownload={download} downloading={busy} downloadUnavailable={unavailable} trigger={attachment.current?.querySelector("button") ?? null} />}
+  </>;
+}
+
+function AttachmentPreview({ file, onClose, onDownload, downloading, downloadUnavailable, trigger }: { file: Attachment; onClose: () => void; onDownload: () => void; downloading: boolean; downloadUnavailable: boolean; trigger: HTMLElement | null }) {
+  const { strings: t } = useI18n();
+  const session = useContext(FileSession);
+  const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const frameId = useId();
+  useEffect(() => {
+    const target = frame;
+    if (!target) return;
+    const controller = new AbortController();
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    void previewDeliveredFile({ ...session, currentToken: currentIdentityToken, attachment: file }, target, {
+      signal: controller.signal,
+      csrf: signal => widgetSessionToken(`${location.pathname.replace(/\/$/, "")}/session`, { verifyOnly: true, signal }),
+      onUnavailable: () => { if (!disposed) setUnavailable(true); },
+    }).then(release => { if (disposed) release(); else cleanup = release; }).catch(() => { if (!disposed) setUnavailable(true); });
+    return () => { disposed = true; controller.abort(); cleanup?.(); };
+  }, [frame, file.message_id, file.attachment_index, session.pageId, session.conversationId]);
+  return <AttachmentPreviewDialog
+    name={file.name}
+    title={`${t["Preview"]} ${file.name}`}
+    closeLabel={t["Close preview"]}
+    open
+    portalContainer={trigger?.closest(".zaq-widget") ?? undefined}
+    onOpenChange={open => { if (!open) onClose(); }}
+    onCloseAutoFocus={event => { event.preventDefault(); if (trigger?.isConnected) trigger.focus(); }}
+    content={<iframe ref={setFrame} name={`widget-preview-${frameId}`} title={`${t["Preview"]} ${file.name}`} className="zaq-file-preview-frame" sandbox="allow-forms allow-same-origin allow-scripts" />}
+    footer={<div className="flex items-center justify-between gap-2 px-2 pb-2">
+      {(unavailable || downloadUnavailable) && <p role="alert">{unavailable ? t["Preview unavailable. Download the file to open it."] : t["File unavailable"]}</p>}
+      <Button type="button" variant="outline" disabled={downloading} onClick={onDownload} aria-label={`${t["Download"]} ${file.name}`}>{downloading ? t["Downloading…"] : t["Download"]}</Button>
+    </div>}
+  />;
 }
 
 function MessageDate() {
@@ -398,9 +504,11 @@ function ResponseStep({ step }: { step: Step }) {
   );
 }
 
-function ActivityIcon({ kind }: { kind: "assistant" | "tool" | "running" | "complete" | "failed" | "chevron" | "close" }) {
+function ActivityIcon({ kind }: { kind: "assistant" | "tool" | "running" | "complete" | "failed" | "chevron" | "close" | "download" | "file" }) {
   if (kind === "running") return <span className="zaq-spinner" aria-hidden="true" />;
   const paths = {
+    download: "M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5",
+    file: "M14 2H5v20h14V7l-5-5ZM14 2v6h5",
     assistant: "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z",
     tool: "m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18",
     complete: "m5 12 4 4L19 6",

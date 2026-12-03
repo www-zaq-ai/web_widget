@@ -35,8 +35,16 @@ defmodule WebWidget.Protocol.Response do
             ] do
     with true <- nonblank?(id) and is_binary(content),
          {:ok, timestamp} <- timestamp(message),
-         {:ok, tools} <- tool_snapshot(message) do
-      {:ok, %{payload: %{id: id, content: content} |> Map.merge(timestamp) |> Map.merge(tools)}}
+         {:ok, tools} <- tool_snapshot(message),
+         {:ok, attachments} <- attachment_snapshot(message) do
+      {:ok,
+       %{
+         payload:
+           %{id: id, content: content}
+           |> Map.merge(timestamp)
+           |> Map.merge(tools)
+           |> Map.merge(attachments)
+       }}
     else
       _ -> :error
     end
@@ -120,9 +128,14 @@ defmodule WebWidget.Protocol.Response do
   defp history_message(%{id: id, role: role, content: content} = message) do
     with true <- nonblank?(id) and role in ["user", "assistant"] and is_binary(content),
          {:ok, timestamp} <- timestamp(message),
-         {:ok, tools} <- tool_snapshot(message) do
+         {:ok, tools} <- tool_snapshot(message),
+         {:ok, attachments} <- attachment_snapshot(message) do
       {:ok,
-       message |> Map.take([:id, :role, :content]) |> Map.merge(timestamp) |> Map.merge(tools)}
+       message
+       |> Map.take([:id, :role, :content])
+       |> Map.merge(timestamp)
+       |> Map.merge(tools)
+       |> Map.merge(attachments)}
     else
       _ -> :error
     end
@@ -161,6 +174,53 @@ defmodule WebWidget.Protocol.Response do
   defp normalize_list(_, _), do: :error
 
   defp unique_ids?(items), do: length(Enum.uniq_by(items, & &1.id)) == length(items)
+
+  defp attachment_snapshot(%{attachments: files}) when is_list(files) and length(files) <= 128 do
+    Enum.reduce_while(files, {:ok, []}, fn file, {:ok, acc} ->
+      case attachment(file) do
+        {:ok, file} -> {:cont, {:ok, [file | acc]}}
+        _ -> {:halt, :error}
+      end
+    end)
+    |> case do
+      {:ok, files} -> {:ok, %{attachments: Enum.reverse(files)}}
+      _ -> :error
+    end
+  end
+
+  defp attachment_snapshot(%{attachments: _}), do: :error
+  defp attachment_snapshot(_), do: {:ok, %{}}
+
+  defp attachment(file) when is_map(file) do
+    normalized =
+      Map.new(
+        [:name, :mime_type, :size, :message_id, :attachment_index, :downloadable],
+        fn key ->
+          {key, Map.get(file, key, Map.get(file, Atom.to_string(key)))}
+        end
+      )
+
+    if nonblank?(normalized.name) and byte_size(normalized.name) <= 1024 and
+         nonblank?(normalized.mime_type) and byte_size(normalized.mime_type) <= 255 and
+         (is_nil(normalized.size) or (is_integer(normalized.size) and normalized.size >= 0)) and
+         attachment_reference?(normalized) do
+      {:ok, normalized}
+    else
+      :error
+    end
+  end
+
+  defp attachment(_), do: :error
+
+  defp attachment_reference?(%{
+         attachment_index: index,
+         downloadable: downloadable,
+         message_id: id
+       })
+       when is_integer(index) and index in 0..127 and is_boolean(downloadable),
+       do: not downloadable or nonblank?(id)
+
+  defp attachment_reference?(_), do: false
 
   defp tool_snapshot(%{tool_steps: steps}) do
     case normalize_list(steps, &tool_step/1) do

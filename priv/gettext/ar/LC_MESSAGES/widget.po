@@ -4,210 +4,13 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
 
-msgid "Connection lost. Reconnecting…"
-msgstr "انقطع الاتصال. جارٍ إعادة الاتصال…"
-
-msgid "Reconnecting to recover the response…"
-msgstr "جارٍ إعادة الاتصال لاستعادة الرد…"
-
-msgid "Ask a question…"
-msgstr "اطرح سؤالًا…"
-
-msgid "Ask a follow-up…"
-msgstr "اطرح سؤالًا إضافيًا…"
-
-msgid "Today"
-msgstr "اليوم"
-
-msgid "Yesterday"
-msgstr "أمس"
-
-msgid "Message"
-msgstr "الرسالة"
-
-msgid "Send message"
-msgstr "إرسال الرسالة"
-
-msgid "Working…"
-msgstr "جارٍ العمل…"
-
-msgid "Send"
-msgstr "إرسال"
-
-msgid "Open conversation"
-msgstr "فتح المحادثة"
-
-msgid "Conversations"
-msgstr "المحادثات"
-
-msgid "New chat"
-msgstr "محادثة جديدة"
-
-msgid "Your conversations"
-msgstr "محادثاتك"
-
-msgid "Conversation history"
-msgstr "سجل المحادثات"
-
-msgid "No conversations yet."
-msgstr "لا توجد محادثات بعد."
-
-msgid "Here to help you find your next step"
-msgstr "هنا لمساعدتك في خطوتك التالية"
-
-msgid "Assistant is working…"
-msgstr "المساعد يعمل…"
-
-msgid "Close chat"
-msgstr "إغلاق المحادثة"
-
-msgid "Conversation"
-msgstr "المحادثة"
-
-msgid "How can I help?"
-msgstr "كيف يمكنني مساعدتك؟"
-
-msgid "Start a new conversation or choose one from your history."
-msgstr "ابدأ محادثة جديدة أو اختر محادثة من السجل."
-
-msgid "Latest messages"
-msgstr "أحدث الرسائل"
-
-msgid "Assistant"
-msgstr "المساعد"
-
-msgid "Writing response"
-msgstr "جارٍ كتابة الرد"
-
-msgid "Working with tools"
-msgstr "جارٍ استخدام الأدوات"
-
-msgid "Preparing your answer"
-msgstr "جارٍ إعداد إجابتك"
-
-msgid "Couldn't finish this response"
-msgstr "تعذر إكمال هذا الرد"
-
-msgid "You can send another message below."
-msgstr "يمكنك إرسال رسالة أخرى أدناه."
-
-msgid "Activity needs attention"
-msgstr "نشاط يحتاج إلى انتباه"
-
-msgid "Working on your request"
-msgstr "جارٍ معالجة طلبك"
-
-msgid "View response activity"
-msgstr "عرض نشاط الرد"
-
-msgid "Response activity"
-msgstr "نشاط الرد"
-
-msgid "Tool call"
-msgstr "استدعاء أداة"
-
-msgid "Tool result"
-msgstr "نتيجة الأداة"
-
-msgid "Reasoning"
-msgstr "التفكير"
-
-msgid "Activity"
-msgstr "النشاط"
-
-msgid "Running"
-msgstr "قيد التنفيذ"
-
-msgid "Done"
-msgstr "مكتمل"
-
-msgid "Failed"
-msgstr "فشل"
-
-msgid "Progress"
-msgstr "التقدم"
-
-msgid "Error details"
-msgstr "تفاصيل الخطأ"
-
-msgid "Result"
-msgstr "النتيجة"
-
-msgid "Waiting for the tool to return a result…"
-msgstr "بانتظار نتيجة الأداة…"
-
-msgid "This step could not be completed."
-msgstr "تعذر إكمال هذه الخطوة."
-
-msgid "This step finished without additional output."
-msgstr "اكتملت هذه الخطوة دون مخرجات إضافية."
-
-msgid "Unable to complete response"
-msgstr "تعذر إكمال الرد"
-
-msgid "Connection interrupted. Please try again."
-msgstr "انقطع الاتصال. يُرجى المحاولة مجددًا."
-
-msgid "Unable to send. Please try again."
-msgstr "تعذر الإرسال. يُرجى المحاولة مجددًا."
-
-msgid "Unable to change conversations."
-msgstr "تعذر تبديل المحادثات."
-
-msgid "Widget unavailable."
-msgstr "الأداة غير متاحة."
-
-msgid "No conversation to reopen."
-msgstr "لا توجد محادثة لإعادة فتحها."
-
-msgid "Conversation switching is unavailable."
-msgstr "تبديل المحادثات غير متاح."
-
-msgid "Wait for the current response before switching chats."
-msgstr "انتظر الرد الحالي قبل تبديل المحادثات."
-
-msgid "Conversation unavailable."
-msgstr "المحادثة غير متاحة."
-
-msgid "Unable to open this conversation."
-msgstr "تعذر فتح هذه المحادثة."
-
-msgid "Wait for the current response or enable multiple conversations."
-msgstr "انتظر الرد الحالي أو فعّل المحادثات المتعددة."
-
-msgid "Invalid widget context."
-msgstr "سياق الأداة غير صالح."
-
-msgid "Reload the widget to change context."
-msgstr "أعد تحميل الأداة لتغيير السياق."
-
-msgid "Widget context with user_id is required."
-msgstr "يلزم سياق للأداة يتضمن user_id."
-
-msgid "Please wait for the current response."
-msgstr "يُرجى انتظار الرد الحالي."
-
-msgid "Enter a message of 1–2000 characters."
-msgstr "أدخل رسالة من حرف واحد إلى 2000 حرف."
-
-msgid "Unable to initialize chat. Please try again."
-msgstr "تعذر بدء المحادثة. يُرجى المحاولة مجددًا."
-
-msgid "Enter a text message."
-msgstr "أدخل رسالة نصية."
-
-msgid "Unable to load conversations. Please try again."
-msgstr "تعذر تحميل المحادثات. يُرجى المحاولة مجددًا."
-
-msgid "Unable to send your message. Please try again."
-msgstr "تعذر إرسال رسالتك. يُرجى المحاولة مجددًا."
-
+#: lib/web_widget_web/localization.ex:139
+#, elixir-autogen, elixir-format
 msgid "%{completed} of %{total} completed"
 msgstr "اكتمل %{completed} من %{total}"
 
-msgid "%{failed} failed · %{completed} completed"
-msgstr "فشل %{failed} · اكتمل %{completed}"
-
+#: lib/web_widget_web/localization.ex:132
+#, elixir-autogen, elixir-format
 msgid "%{count} step completed"
 msgid_plural "%{count} steps completed"
 msgstr[0] "لم تكتمل أي خطوة"
@@ -217,11 +20,403 @@ msgstr[3] "اكتملت %{count} خطوات"
 msgstr[4] "اكتملت %{count} خطوة"
 msgstr[5] "اكتملت %{count} خطوة"
 
+#: lib/web_widget_web/localization.ex:144
+#, elixir-autogen, elixir-format
+msgid "%{failed} failed · %{completed} completed"
+msgstr "فشل %{failed} · اكتمل %{completed}"
+
+#: lib/web_widget_web/localization.ex:61
+#, elixir-autogen, elixir-format
+msgid "Activity"
+msgstr "النشاط"
+
+#: lib/web_widget_web/localization.ex:54
+#, elixir-autogen, elixir-format
+msgid "Activity needs attention"
+msgstr "نشاط يحتاج إلى انتباه"
+
+#: lib/web_widget_web/localization.ex:9
+#, elixir-autogen, elixir-format
+msgid "Ask a follow-up…"
+msgstr "اطرح سؤالًا إضافيًا…"
+
+#: lib/web_widget_web/localization.ex:8
+#, elixir-autogen, elixir-format
+msgid "Ask a question…"
+msgstr "اطرح سؤالًا…"
+
+#: lib/web_widget_web/localization.ex:40
+#, elixir-autogen, elixir-format
+msgid "Assistant"
+msgstr "المساعد"
+
+#: lib/web_widget_web/localization.ex:33
+#, elixir-autogen, elixir-format
+msgid "Assistant is working…"
+msgstr "المساعد يعمل…"
+
+#: lib/web_widget_web/localization.ex:34
+#, elixir-autogen, elixir-format
+msgid "Close chat"
+msgstr "إغلاق المحادثة"
+
+#: lib/web_widget_web/localization.ex:78
+#, elixir-autogen, elixir-format
+msgid "Connection interrupted. Please try again."
+msgstr "انقطع الاتصال. يُرجى المحاولة مجددًا."
+
+#: lib/web_widget_web/localization.ex:35
+#, elixir-autogen, elixir-format
+msgid "Conversation"
+msgstr "المحادثة"
+
+#: lib/web_widget_web/localization.ex:29
+#, elixir-autogen, elixir-format
+msgid "Conversation history"
+msgstr "سجل المحادثات"
+
+#: lib/web_widget_web/localization.ex:91
+#, elixir-autogen, elixir-format
+msgid "Conversation switching is unavailable."
+msgstr "تبديل المحادثات غير متاح."
+
+#: lib/web_widget_web/localization.ex:94
+#, elixir-autogen, elixir-format
+msgid "Conversation unavailable."
+msgstr "المحادثة غير متاحة."
+
+#: lib/web_widget_web/localization.ex:26
+#, elixir-autogen, elixir-format
+msgid "Conversations"
+msgstr "المحادثات"
+
+#: lib/web_widget_web/localization.ex:51
+#, elixir-autogen, elixir-format
+msgid "Couldn't finish this response"
+msgstr "تعذر إكمال هذا الرد"
+
+#: lib/web_widget_web/localization.ex:63
+#, elixir-autogen, elixir-format
+msgid "Done"
+msgstr "مكتمل"
+
+#: lib/web_widget_web/localization.ex:107
+#, elixir-autogen, elixir-format
+msgid "Enter a message of 1–2000 characters."
+msgstr "أدخل رسالة من حرف واحد إلى 2000 حرف."
+
+#: lib/web_widget_web/localization.ex:110
+#, elixir-autogen, elixir-format
+msgid "Enter a text message."
+msgstr "أدخل رسالة نصية."
+
+#: lib/web_widget_web/localization.ex:68
+#, elixir-autogen, elixir-format
+msgid "Error details"
+msgstr "تفاصيل الخطأ"
+
+#: lib/web_widget_web/localization.ex:64
+#, elixir-autogen, elixir-format
+msgid "Failed"
+msgstr "فشل"
+
+#: lib/web_widget_web/localization.ex:32
+#, elixir-autogen, elixir-format
+msgid "Here to help you find your next step"
+msgstr "هنا لمساعدتك في خطوتك التالية"
+
+#: lib/web_widget_web/localization.ex:36
+#, elixir-autogen, elixir-format
+msgid "How can I help?"
+msgstr "كيف يمكنني مساعدتك؟"
+
+#: lib/web_widget_web/localization.ex:99
+#, elixir-autogen, elixir-format
+msgid "Invalid widget context."
+msgstr "سياق الأداة غير صالح."
+
+#: lib/web_widget_web/localization.ex:39
+#, elixir-autogen, elixir-format
+msgid "Latest messages"
+msgstr "أحدث الرسائل"
+
+#: lib/web_widget_web/localization.ex:12
+#, elixir-autogen, elixir-format
+msgid "Message"
+msgstr "الرسالة"
+
+#: lib/web_widget_web/localization.ex:27
+#, elixir-autogen, elixir-format
+msgid "New chat"
+msgstr "محادثة جديدة"
+
+#: lib/web_widget_web/localization.ex:89
+#, elixir-autogen, elixir-format
+msgid "No conversation to reopen."
+msgstr "لا توجد محادثة لإعادة فتحها."
+
+#: lib/web_widget_web/localization.ex:30
+#, elixir-autogen, elixir-format
+msgid "No conversations yet."
+msgstr "لا توجد محادثات بعد."
+
+#: lib/web_widget_web/localization.ex:25
+#, elixir-autogen, elixir-format
+msgid "Open conversation"
+msgstr "فتح المحادثة"
+
+#: lib/web_widget_web/localization.ex:105
+#, elixir-autogen, elixir-format
+msgid "Please wait for the current response."
+msgstr "يُرجى انتظار الرد الحالي."
+
+#: lib/web_widget_web/localization.ex:50
+#, elixir-autogen, elixir-format
+msgid "Preparing your answer"
+msgstr "جارٍ إعداد إجابتك"
+
+#: lib/web_widget_web/localization.ex:67
+#, elixir-autogen, elixir-format
+msgid "Progress"
+msgstr "التقدم"
+
+#: lib/web_widget_web/localization.ex:60
+#, elixir-autogen, elixir-format
+msgid "Reasoning"
+msgstr "التفكير"
+
+#: lib/web_widget_web/localization.ex:101
+#, elixir-autogen, elixir-format
+msgid "Reload the widget to change context."
+msgstr "أعد تحميل الأداة لتغيير السياق."
+
+#: lib/web_widget_web/localization.ex:57
+#, elixir-autogen, elixir-format
+msgid "Response activity"
+msgstr "نشاط الرد"
+
+#: lib/web_widget_web/localization.ex:69
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr "النتيجة"
+
+#: lib/web_widget_web/localization.ex:62
+#, elixir-autogen, elixir-format
+msgid "Running"
+msgstr "قيد التنفيذ"
+
+#: lib/web_widget_web/localization.ex:24
+#, elixir-autogen, elixir-format
+msgid "Send"
+msgstr "إرسال"
+
+#: lib/web_widget_web/localization.ex:13
+#, elixir-autogen, elixir-format
+msgid "Send message"
+msgstr "إرسال الرسالة"
+
+#: lib/web_widget_web/localization.ex:38
+#, elixir-autogen, elixir-format
+msgid "Start a new conversation or choose one from your history."
+msgstr "ابدأ محادثة جديدة أو اختر محادثة من السجل."
+
+#: lib/web_widget_web/localization.ex:73
+#, elixir-autogen, elixir-format
+msgid "This step could not be completed."
+msgstr "تعذر إكمال هذه الخطوة."
+
+#: lib/web_widget_web/localization.ex:75
+#, elixir-autogen, elixir-format
+msgid "This step finished without additional output."
+msgstr "اكتملت هذه الخطوة دون مخرجات إضافية."
+
+#: lib/web_widget_web/localization.ex:10
+#, elixir-autogen, elixir-format
+msgid "Today"
+msgstr "اليوم"
+
+#: lib/web_widget_web/localization.ex:58
+#, elixir-autogen, elixir-format
+msgid "Tool call"
+msgstr "استدعاء أداة"
+
+#: lib/web_widget_web/localization.ex:59
+#, elixir-autogen, elixir-format
+msgid "Tool result"
+msgstr "نتيجة الأداة"
+
+#: lib/web_widget_web/localization.ex:87
+#, elixir-autogen, elixir-format
+msgid "Unable to change conversations."
+msgstr "تعذر تبديل المحادثات."
+
+#: lib/web_widget_web/localization.ex:76
+#, elixir-autogen, elixir-format
+msgid "Unable to complete response"
+msgstr "تعذر إكمال الرد"
+
+#: lib/web_widget_web/localization.ex:109
+#, elixir-autogen, elixir-format
+msgid "Unable to initialize chat. Please try again."
+msgstr "تعذر بدء المحادثة. يُرجى المحاولة مجددًا."
+
+#: lib/web_widget_web/localization.ex:112
+#, elixir-autogen, elixir-format
+msgid "Unable to load conversations. Please try again."
+msgstr "تعذر تحميل المحادثات. يُرجى المحاولة مجددًا."
+
+#: lib/web_widget_web/localization.ex:96
+#, elixir-autogen, elixir-format
+msgid "Unable to open this conversation."
+msgstr "تعذر فتح هذه المحادثة."
+
+#: lib/web_widget_web/localization.ex:114
+#, elixir-autogen, elixir-format
+msgid "Unable to send your message. Please try again."
+msgstr "تعذر إرسال رسالتك. يُرجى المحاولة مجددًا."
+
+#: lib/web_widget_web/localization.ex:85
+#, elixir-autogen, elixir-format
+msgid "Unable to send. Please try again."
+msgstr "تعذر الإرسال. يُرجى المحاولة مجددًا."
+
+#: lib/web_widget_web/localization.ex:56
+#, elixir-autogen, elixir-format
+msgid "View response activity"
+msgstr "عرض نشاط الرد"
+
+#: lib/web_widget_web/localization.ex:93
+#, elixir-autogen, elixir-format
+msgid "Wait for the current response before switching chats."
+msgstr "انتظر الرد الحالي قبل تبديل المحادثات."
+
+#: lib/web_widget_web/localization.ex:98
+#, elixir-autogen, elixir-format
+msgid "Wait for the current response or enable multiple conversations."
+msgstr "انتظر الرد الحالي أو فعّل المحادثات المتعددة."
+
+#: lib/web_widget_web/localization.ex:71
+#, elixir-autogen, elixir-format
+msgid "Waiting for the tool to return a result…"
+msgstr "بانتظار نتيجة الأداة…"
+
+#: lib/web_widget_web/localization.ex:103
+#, elixir-autogen, elixir-format
+msgid "Widget context with user_id is required."
+msgstr "يلزم سياق للأداة يتضمن user_id."
+
+#: lib/web_widget_web/localization.ex:88
+#, elixir-autogen, elixir-format
+msgid "Widget unavailable."
+msgstr "الأداة غير متاحة."
+
+#: lib/web_widget_web/localization.ex:55
+#, elixir-autogen, elixir-format
+msgid "Working on your request"
+msgstr "جارٍ معالجة طلبك"
+
+#: lib/web_widget_web/localization.ex:49
+#, elixir-autogen, elixir-format
+msgid "Working with tools"
+msgstr "جارٍ استخدام الأدوات"
+
+#: lib/web_widget_web/localization.ex:17
+#, elixir-autogen, elixir-format
+msgid "Working…"
+msgstr "جارٍ العمل…"
+
+#: lib/web_widget_web/localization.ex:48
+#, elixir-autogen, elixir-format
+msgid "Writing response"
+msgstr "جارٍ كتابة الرد"
+
+#: lib/web_widget_web/localization.ex:11
+#, elixir-autogen, elixir-format
+msgid "Yesterday"
+msgstr "أمس"
+
+#: lib/web_widget_web/localization.ex:53
+#, elixir-autogen, elixir-format
+msgid "You can send another message below."
+msgstr "يمكنك إرسال رسالة أخرى أدناه."
+
+#: lib/web_widget_web/localization.ex:28
+#, elixir-autogen, elixir-format
+msgid "Your conversations"
+msgstr "محادثاتك"
+
+#: lib/web_widget_web/localization.ex:14
+#, elixir-autogen, elixir-format
+msgid "Connection lost. Reconnecting…"
+msgstr "انقطع الاتصال. جارٍ إعادة الاتصال…"
+
+#: lib/web_widget_web/localization.ex:16
+#, elixir-autogen, elixir-format
+msgid "Reconnecting to recover the response…"
+msgstr "جارٍ إعادة الاتصال لاستعادة الرد…"
+
+#: lib/web_widget_web/localization.ex:80
+#, elixir-autogen, elixir-format
 msgid "Submission acknowledgement timed out. Its outcome is unknown. Restore the conversation before sending again."
 msgstr "انتهت مهلة تأكيد إرسال الرسالة. نتيجة الإرسال غير معروفة. استعد المحادثة قبل الإرسال مجددًا."
 
+#: lib/web_widget_web/localization.ex:18
+#, elixir-autogen
 msgid "Sending…"
 msgstr "جارٍ الإرسال…"
 
+#: lib/web_widget_web/localization.ex:41
+#, elixir-autogen
+msgid "Download"
+msgstr "تنزيل"
+
+#: lib/web_widget_web/localization.ex:46
+#, elixir-autogen
+msgid "Downloading…"
+msgstr "جارٍ التنزيل…"
+
+#: lib/web_widget_web/localization.ex:47
+#, elixir-autogen
+msgid "File unavailable"
+msgstr "الملف غير متاح"
+
+#: lib/web_widget_web/localization.ex:20
+#, elixir-autogen
 msgid "Submission outcome is unknown. Restore the conversation before sending again."
 msgstr "نتيجة الإرسال غير معروفة. استعد المحادثة قبل الإرسال مجددًا."
+
+#: lib/web_widget_web/localization.ex:44
+#, elixir-autogen, elixir-format
+msgid "Attached files"
+msgstr "الملفات المرفقة"
+
+#: lib/web_widget_web/localization.ex:43
+#, elixir-autogen, elixir-format
+msgid "Close preview"
+msgstr "إغلاق المعاينة"
+
+#: lib/web_widget_web/localization.ex:42
+#, elixir-autogen, elixir-format
+msgid "Preview"
+msgstr "معاينة"
+
+#: lib/web_widget_web/localization.ex:45
+#, elixir-autogen, elixir-format
+msgid "Preview unavailable. Download the file to open it."
+msgstr "المعاينة غير متاحة. نزّل الملف لفتحه."
+
+#: lib/web_widget_web/localization.ex:66
+#, elixir-autogen, elixir-format
+msgid "Tool outcome unavailable"
+msgstr ""
+
+#: lib/web_widget_web/localization.ex:65
+#, elixir-autogen, elixir-format
+msgid "Unknown"
+msgstr ""
+
+msgid "Close attached files"
+msgstr "إغلاق الملفات المرفقة"
+
+msgid "More files"
+msgstr "المزيد من الملفات"

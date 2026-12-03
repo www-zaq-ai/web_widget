@@ -174,6 +174,7 @@ defmodule WebWidgetWeb.WidgetLive do
           config={@config}
           conversations={@conversations}
           conversationId={if @accepted_context, do: @accepted_context.conversation_id, else: nil}
+          filePageId={@chat && @chat.session.page_id}
         />
       </div>
     </Layouts.app>

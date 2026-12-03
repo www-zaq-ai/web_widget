@@ -47,6 +47,7 @@ defmodule WebWidget.Conversation.State do
   def apply_event(state, %{type: "response.message.edit", payload: payload}) do
     update_message(state, payload.id, fn message ->
       %{message | content: payload.content, steps: snapshot_steps(message.steps, payload)}
+      |> Map.merge(Map.take(payload, [:attachments]))
     end)
   end
 
@@ -80,6 +81,7 @@ defmodule WebWidget.Conversation.State do
           status: "complete",
           steps: finish_steps(snapshot_steps(message.steps, payload), "completed")
       }
+      |> Map.merge(Map.take(payload, [:attachments]))
     end)
     |> finish(payload.id)
   end

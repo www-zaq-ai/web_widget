@@ -36,6 +36,93 @@ hooks, without `%Zaq.*{}` struct literals in the package. ZAQ never constructs
 
 ## Runtime integration
 
+### Delivered file downloads
+
+The package owns a native POST download route inside the installed widget
+macro/session/CSRF pipeline:
+`/:widget_id/files/:conversation_id/:message_id/:attachment_index` beneath the
+actual root/custom/scoped widget prefix. Existing backend disconnect credentials
+and the deferred People portal are separate authentication contracts.
+
+The iframe submits its current transient signed identity `token`, bound `page_id`
+and scoped CSRF token only in the form body. It chooses a same-origin action from
+its installed page path; host descriptors supply no file URL. The endpoint checks
+Origin, existing cookie/CSRF and page binding, then obtains a fresh HTTP-owned
+session using `Runtime.authenticate/3`. `Runtime.dispatch/2` and Protocol construct
+an `attachment_download` command through host hooks and `sink_mfa`; the package
+has no source/provider/ZAQ-internal dependency. The trusted host Context receives
+`attachment_sink: %{owner: self(), reference: make_ref()}` from Protocol, never
+from browser event fields. Download commands require no chat PubSub binding.
+
+The host returns `{:ok, %{attachment_stream: %{owner: pid, reference: ref,
+dispatcher: pid}}}` only to the HTTP caller. Private direct messages use
+`{:web_attachment_stream, ref, type, payload}` with `response.attachment.started`
+(source/guard), `.metadata` (source/value), `.chunk` (source/binary value), and one
+outer-dispatcher `.complete` or `.failed`. Metadata/chunks wait for
+`{:web_attachment_ack, ref, original_owner}`. Cancellation goes to each announced
+guard as `{:web_attachment_cancel, ref, original_owner}`. These server-only terms
+never enter LiveView diffs, browser descriptors or shared PubSub. Hosts own current
+message/source authorization and source cleanup across nodes.
+
+The request process retains the Session and rechecks `Runtime.authorized?/1`
+before each output chunk. HTTP first-byte/read and source acknowledgement
+waits are bounded to 30 seconds. Every terminal path settles the dispatcher,
+including errors before a source announcement; normal nested source termination
+is not completion. The response begins only at the first file chunk or successful
+empty completion, with safe attachment headers and no speculative Content-Length.
+In-flight sessions retain the original proof expiry: independent LiveView renewal
+does not extend them. Expiry/revocation/runtime replacement aborts the next output check and releases
+source work; an idle source remains bounded by the receive deadline. Retry is an
+explicit fresh download, with no range/resume.
+
+Live completions/history carry at most 128 public descriptors: `name`, `mime_type`,
+optional `size`, saved `message_id`, original zero-based `attachment_index` and
+boolean `downloadable`. Normalization discards source attributes, host file URLs,
+handles and credentials. Unavailable metadata remains visible.
+
+Delivered files use assistant-ui's supplied `MessageAttachments` component and
+its default image/document/file presentation. The first three files occupy one
+row of three columns, with a compact `+N` control beside it on the same line.
+The control expands that grid in place to three columns, two full rows and half
+of the third row as a scrolling cue. Additional files scroll vertically within
+the grid. Expansion starts at the first row and does not open a popup.
+The expanded grid contains the complete ordered set. Each card uses assistant-ui's
+MIME-aware `File.Icon`, opens the supplied preview dialog, and has a separate
+authenticated download button within it. Descriptor normalization and authenticated file
+actions remain unchanged. Unavailable files retain their metadata as noninteractive
+items. Image thumbnails never invent provider URLs.
+
+React uses native form/Content-Disposition saving. It never reads a file-sized
+Blob or base64 body. Current credentials are read after the CSRF prerequisite,
+submitted inputs are cleared/removed, and temporary target/cleanup handles are
+released. A private target shows safe denial feedback while preserving chat;
+once native saving starts, browser download UI owns progress/failure/completion.
+A page cannot observe all native outcomes. Sandboxed embedders must permit forms
+and downloads. Compatible package publication/pinning and actual feature UX/E2E
+acceptance remain host handoff gates, separate from transport probes.
+
+The supplied attachment UI is manually installed from assistant-ui's registry,
+with its own layout, icons and surfaces. Widget theme tokens supply its semantic
+colors. The widget maps plain descriptors into display props and supplies the
+authenticated open/download callbacks. Full filenames remain accessible and the
+list never widens the page.
+
+Preview uses assistant-ui's supplied attachment preview dialog presentation and
+its shadcn/Radix dialog primitives, with controlled opening and localized labels.
+The authenticated content occupies its content slot in a stable, initially named
+iframe; stock URL-based image loading is not used for private files. The shared
+form helper posts `preview=1` with the same current proof/page/CSRF body and exact
+message/index target; it does not fetch a Blob or create another endpoint.
+The HTTP consumer reauthorizes normally and permits inline PDF, PNG/JPEG/GIF/WebP,
+plain text and markdown presented as plain text. HTML/SVG and other types return
+safe unavailable feedback with a separate Download action. The nested preview
+response alone adds the widget origin to frame ancestors while retaining every
+configured parent origin; ordinary widget-page policy is unchanged. The dialog
+keeps chat mounted; closing aborts prerequisites/navigation and releases the old
+target so reopening another file cannot retain stale content. The page does not
+claim observable download completion. Chromium transport/preview probes are
+separate from the human UX/E2E and broader browser acceptance gates.
+
 ### Public host adapter (PR #24 / issue #23)
 
 Generic hosts register `WebWidget.HostAdapter`. Its public callbacks are:

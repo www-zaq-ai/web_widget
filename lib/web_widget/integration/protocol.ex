@@ -159,13 +159,7 @@ defmodule WebWidget.Integration.Protocol do
     with {:ok, payload} <- payload(hooks, event),
          {:ok, delivery} <- delivery(event, session),
          {:ok, context} <-
-           hooks.context.new(nil,
-             consumer: :widget,
-             channel_config_id: hooks.widget_id,
-             sender_id: session.sender_id,
-             profile_context: profile_context(session),
-             delivery: delivery
-           ) do
+           hooks.context.new(nil, context_options(event, session, delivery, hooks.widget_id)) do
       invoke(hooks.sink_mfa, [payload, [context: context]])
     end
   rescue
@@ -174,7 +168,22 @@ defmodule WebWidget.Integration.Protocol do
     _, _ -> {:error, :unavailable}
   end
 
+  defp context_options(event, session, delivery, widget_id) do
+    opts = [
+      consumer: :widget,
+      channel_config_id: widget_id,
+      sender_id: session.sender_id,
+      profile_context: profile_context(session),
+      delivery: delivery
+    ]
+
+    if event.type == "attachment.download",
+      do: Keyword.put(opts, :attachment_sink, %{owner: self(), reference: make_ref()}),
+      else: opts
+  end
+
   defp delivery(%{type: "widget.init"}, session), do: {:ok, session.delivery_binding}
+  defp delivery(%{type: "attachment.download"}, _session), do: {:ok, nil}
   defp delivery(_, %Session{delivery_binding: nil}), do: {:error, :delivery_binding_required}
   defp delivery(_, session), do: {:ok, session.delivery_binding}
 
@@ -189,11 +198,18 @@ defmodule WebWidget.Integration.Protocol do
   end
 
   defp payload(hooks, %{type: type} = event)
-       when type in ["widget.init", "conversation.history.request"] do
+       when type in ["widget.init", "conversation.history.request", "attachment.download"] do
     with :ok <- fields(event, @command_fields),
-         :ok <- conversation_id(event, type == "conversation.history.request") do
+         :ok <- conversation_id(event, type != "widget.init") do
       attrs = Map.take(event, [:request_id, :conversation_id, :params])
-      command = if type == "widget.init", do: :conversation_init, else: :conversation_history
+
+      command =
+        case type do
+          "widget.init" -> :conversation_init
+          "conversation.history.request" -> :conversation_history
+          "attachment.download" -> :attachment_download
+        end
+
       hooks.command.new(Map.put(attrs, :type, command))
     end
   end

@@ -145,7 +145,9 @@ defmodule WebWidget.Embedding.Session do
 
   defp install(conn, id, policy) do
     bootstrap? = conn.private[:web_widget_session_bootstrap] == true
-    path = if bootstrap?, do: Path.dirname(conn.request_path), else: conn.request_path
+    download_prefix = conn.private[:web_widget_download_prefix]
+
+    path = scope_path(conn, id, bootstrap?, download_prefix)
 
     opts =
       options() ++
@@ -156,7 +158,9 @@ defmodule WebWidget.Embedding.Session do
 
     established? = established?(conn, id, path, policy)
 
-    if bootstrap? and fetch_query_params(conn).query_params["verify"] == "1" and not established? do
+    if (is_binary(download_prefix) or
+          (bootstrap? and fetch_query_params(conn).query_params["verify"] == "1")) and
+         not established? do
       conn |> send_resp(409, "cookie_unavailable") |> halt()
     else
       conn = if established?, do: conn, else: new_scope(conn, id, path, policy)
@@ -168,6 +172,10 @@ defmodule WebWidget.Embedding.Session do
       |> assign(:web_widget_assets_path, conn.private.web_widget_mount.assets_path)
     end
   end
+
+  defp scope_path(_conn, id, _bootstrap?, prefix) when is_binary(prefix), do: prefix <> "/" <> id
+  defp scope_path(conn, _id, true, _prefix), do: Path.dirname(conn.request_path)
+  defp scope_path(conn, _id, false, _prefix), do: conn.request_path
 
   defp established?(conn, id, path, policy) do
     get_session(conn, @scope_id) == id and get_session(conn, @scope_path) == path and

@@ -7,8 +7,17 @@ defmodule WebWidget.Embedding.FramePolicy do
   def call(conn, _opts) do
     ancestors =
       case WebWidget.Runtime.fetch_widget(conn.path_params["widget_id"] || "") do
-        {:ok, %{allowed_domains: [_ | _] = origins}} -> Enum.join(origins, " ")
-        _ -> "'none'"
+        {:ok, %{allowed_domains: [_ | _] = origins}} ->
+          nested_preview? =
+            conn.method == "POST" and
+              is_binary(conn.private[:web_widget_download_prefix]) and
+              conn.body_params["preview"] == "1"
+
+          origins = if nested_preview?, do: ["'self'" | origins], else: origins
+          Enum.join(origins, " ")
+
+        _ ->
+          "'none'"
       end
 
     register_before_send(conn, fn conn ->
