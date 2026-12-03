@@ -41,7 +41,9 @@ defmodule WebWidgetWeb.Localization do
         "Download" => dgettext("widget", "Download"),
         "Preview" => dgettext("widget", "Preview"),
         "Close preview" => dgettext("widget", "Close preview"),
+        "Close attached files" => dgettext("widget", "Close attached files"),
         "Attached files" => dgettext("widget", "Attached files"),
+        "More files" => dgettext("widget", "More files"),
         "Preview unavailable. Download the file to open it." =>
           dgettext("widget", "Preview unavailable. Download the file to open it."),
         "Downloading…" => dgettext("widget", "Downloading…"),

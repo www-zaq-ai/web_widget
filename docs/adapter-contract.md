@@ -80,6 +80,18 @@ optional `size`, saved `message_id`, original zero-based `attachment_index` and
 boolean `downloadable`. Normalization discards source attributes, host file URLs,
 handles and credentials. Unavailable metadata remains visible.
 
+Delivered files use assistant-ui's supplied `MessageAttachments` component and
+its default image/document/file presentation. The first three files occupy one
+row of three columns, with a compact `+N` control beside it on the same line.
+The control expands that grid in place to three columns, two full rows and half
+of the third row as a scrolling cue. Additional files scroll vertically within
+the grid. Expansion starts at the first row and does not open a popup.
+The expanded grid contains the complete ordered set. Each card uses assistant-ui's
+MIME-aware `File.Icon`, opens the supplied preview dialog, and has a separate
+authenticated download button within it. Descriptor normalization and authenticated file
+actions remain unchanged. Unavailable files retain their metadata as noninteractive
+items. Image thumbnails never invent provider URLs.
+
 React uses native form/Content-Disposition saving. It never reads a file-sized
 Blob or base64 body. Current credentials are read after the CSRF prerequisite,
 submitted inputs are cleared/removed, and temporary target/cleanup handles are
@@ -89,13 +101,16 @@ A page cannot observe all native outcomes. Sandboxed embedders must permit forms
 and downloads. Compatible package publication/pinning and actual feature UX/E2E
 acceptance remain host handoff gates, separate from transport probes.
 
-Cards use package-local file/download icons, tokens and localization. One to three
-files share the available row without horizontal overflow; four or more retain
-three visible positions and scroll horizontally. Full filenames remain in
-accessible button names. The strip supports focus/keyboard scrolling without
-widening the page.
+The supplied attachment UI is manually installed from assistant-ui's registry,
+with its own layout, icons and surfaces. Widget theme tokens supply its semantic
+colors. The widget maps plain descriptors into display props and supplies the
+authenticated open/download callbacks. Full filenames remain accessible and the
+list never widens the page.
 
-Preview uses a native dialog and a stable, initially named iframe. The shared
+Preview uses assistant-ui's supplied attachment preview dialog presentation and
+its shadcn/Radix dialog primitives, with controlled opening and localized labels.
+The authenticated content occupies its content slot in a stable, initially named
+iframe; stock URL-based image loading is not used for private files. The shared
 form helper posts `preview=1` with the same current proof/page/CSRF body and exact
 message/index target; it does not fetch a Blob or create another endpoint.
 The HTTP consumer reauthorizes normally and permits inline PDF, PNG/JPEG/GIF/WebP,

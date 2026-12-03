@@ -410,3 +410,9 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Unknown"
 msgstr ""
+
+msgid "Close attached files"
+msgstr "Close attached files"
+
+msgid "More files"
+msgstr "More files"

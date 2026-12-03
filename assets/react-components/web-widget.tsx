@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentPropsWithoutRef } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentPropsWithoutRef } from "react";
 import { useLiveReact } from "live_react";
 import {
   AssistantRuntimeProvider,
@@ -19,6 +19,10 @@ import { AcknowledgedComposer } from "./acknowledged-composer";
 import { currentIdentityToken } from "../js/widget-bootstrap";
 import { widgetSessionToken } from "../js/widget-session";
 import { downloadDeliveredFile, previewDeliveredFile, type AttachmentReference } from "../js/delivered-file";
+import { MessageAttachments, type MessageAttachmentItem } from "./assistant-ui/message-attachment";
+import { AttachmentPreviewDialog } from "./assistant-ui/attachment-preview";
+import { Button } from "./assistant-ui/button";
+import { DownloadIcon, Loader2Icon } from "lucide-react";
 
 type Mode = "launcher" | "conversation";
 type Step = {
@@ -337,13 +341,18 @@ function AssistantMessage() {
 function DeliveredAttachments() {
   const attachments = useAuiState(s => s.message.metadata.custom.attachments) as Attachment[] | undefined;
   const { strings: t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const grid = useRef<HTMLDivElement>(null);
+  const expanded = open && (attachments?.length || 0) > 3;
+  useLayoutEffect(() => { if (grid.current) grid.current.scrollTop = 0; }, [expanded]);
   if (!attachments?.length) return null;
-  return <ul className="zaq-delivered-files" data-count={Math.min(attachments.length, 4)} tabIndex={0} aria-label={t["Attached files"]} onKeyDown={event => {
-    if (event.target === event.currentTarget && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
-      event.preventDefault();
-      event.currentTarget.scrollBy({ left: event.key === "ArrowRight" ? 300 : -300, behavior: "smooth" });
-    }
-  }}>{attachments.map(file => <DeliveredFile key={`${file.message_id}:${file.attachment_index}`} file={file} />)}</ul>;
+  return <div className="zaq-delivered-attachments">
+    <div ref={grid} id={id} role="list" tabIndex={expanded ? 0 : undefined} className={expanded ? "zaq-attachment-grid zaq-attachment-grid-expanded" : "zaq-attachment-grid"} aria-label={t["Attached files"]}>
+      {(expanded ? attachments : attachments.slice(0, 3)).map(file => <div role="listitem" key={file.message_id + ":" + file.attachment_index}><DeliveredFile file={file} /></div>)}
+    </div>
+    {attachments.length > 3 && <Button type="button" variant="outline" className="zaq-attachment-more" aria-expanded={expanded} aria-controls={id} aria-label={`${t["More files"]} (${attachments.length - 3})`} onClick={() => setOpen(value => !value)}>+{attachments.length - 3}</Button>}
+  </div>;
 }
 
 function DeliveredFile({ file }: { file: Attachment }) {
@@ -352,6 +361,7 @@ function DeliveredFile({ file }: { file: Attachment }) {
   const [busy, setBusy] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [preview, setPreview] = useState(false);
+  const attachment = useRef<HTMLDivElement>(null);
   const downloads = useRef(new Set<() => void>());
   useEffect(() => () => { for (const cleanup of downloads.current) cleanup(); }, []);
   const download = async () => {
@@ -370,35 +380,34 @@ function DeliveredFile({ file }: { file: Attachment }) {
       setBusy(false);
     }
   };
-  return <li className="zaq-delivered-file">
-    <button className="zaq-delivered-file-preview" type="button" onClick={() => setPreview(true)} disabled={!file.downloadable} aria-label={`${t["Preview"]} ${file.name}`}>
-      <AttachmentIcon file={file} />
-      <span className="zaq-delivered-file-label"><strong title={file.name}>{file.name}</strong><span title={file.mime_type}>{file.mime_type}{file.size != null && ` · ${new Intl.NumberFormat(locale, { style: "unit", unit: "byte" }).format(file.size)}`}</span></span>
-    </button>
-    {file.downloadable ? <button className="zaq-delivered-file-download" type="button" disabled={busy} onClick={download} aria-label={`${t["Download"]} ${file.name}`} title={`${t["Download"]} ${file.name}`}><ActivityIcon kind={busy ? "running" : "download"} /></button> : <span>{t["File unavailable"]}</span>}
-    {unavailable && <span role="alert">{t["File unavailable"]}</span>}
-    {preview && <AttachmentPreview file={file} onClose={() => setPreview(false)} onDownload={download} />}
-  </li>;
+  const item: MessageAttachmentItem = {
+    id: file.message_id + ":" + file.attachment_index,
+    name: file.name,
+    mimeType: file.mime_type,
+    kind: file.mime_type.startsWith("image/") ? "image"
+      : file.mime_type === "application/pdf" || file.mime_type.startsWith("text/") || file.mime_type.startsWith("application/vnd.google-apps.") ? "document" : "file",
+    size: file.size == null ? file.mime_type : new Intl.NumberFormat(locale, { style: "unit", unit: "byte" }).format(file.size),
+  };
+  return <>
+    <div className="zaq-attachment-card" data-downloadable={file.downloadable}>
+      <MessageAttachments ref={attachment} attachments={[item]} onOpen={file.downloadable ? () => setPreview(true) : undefined} title={file.name} aria-label={`${t["Preview"]} ${file.name}`} />
+      {file.downloadable && <Button type="button" variant="ghost" size="icon" className="zaq-attachment-download" disabled={busy} aria-busy={busy} onClick={download} aria-label={`${t["Download"]} ${file.name}`} title={`${t["Download"]} ${file.name}`}>{busy ? <Loader2Icon className="animate-spin" /> : <DownloadIcon />}</Button>}
+    </div>
+    {!file.downloadable && <span>{t["File unavailable"]}</span>}
+    {unavailable && !preview && <span role="alert">{t["File unavailable"]}</span>}
+    {preview && <AttachmentPreview file={file} onClose={() => setPreview(false)} onDownload={download} downloading={busy} downloadUnavailable={unavailable} trigger={attachment.current?.querySelector("button") ?? null} />}
+  </>;
 }
 
-function AttachmentIcon({ file }: { file: Attachment }) {
-  const extension = file.name.split(".").pop();
-  const label = file.mime_type === "application/pdf" ? "PDF" : file.mime_type.startsWith("image/") ? "IMG" : file.name.includes(".") ? extension?.slice(0, 5).toUpperCase() : "";
-  return <span className="zaq-attachment-icon" aria-hidden="true"><ActivityIcon kind="file" />{label && <b>{label}</b>}</span>;
-}
-
-function AttachmentPreview({ file, onClose, onDownload }: { file: Attachment; onClose: () => void; onDownload: () => void }) {
+function AttachmentPreview({ file, onClose, onDownload, downloading, downloadUnavailable, trigger }: { file: Attachment; onClose: () => void; onDownload: () => void; downloading: boolean; downloadUnavailable: boolean; trigger: HTMLElement | null }) {
   const { strings: t } = useI18n();
   const session = useContext(FileSession);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
+  const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const titleId = useId();
+  const frameId = useId();
   useEffect(() => {
-    const modal = dialog.current;
-    const target = frame.current;
-    if (!modal || !target) return;
-    modal.showModal();
+    const target = frame;
+    if (!target) return;
     const controller = new AbortController();
     let disposed = false;
     let cleanup: (() => void) | undefined;
@@ -407,13 +416,22 @@ function AttachmentPreview({ file, onClose, onDownload }: { file: Attachment; on
       csrf: signal => widgetSessionToken(`${location.pathname.replace(/\/$/, "")}/session`, { verifyOnly: true, signal }),
       onUnavailable: () => { if (!disposed) setUnavailable(true); },
     }).then(release => { if (disposed) release(); else cleanup = release; }).catch(() => { if (!disposed) setUnavailable(true); });
-    return () => { disposed = true; controller.abort(); cleanup?.(); modal.close(); };
-  }, [file.message_id, file.attachment_index, session.pageId, session.conversationId]);
-  return <dialog ref={dialog} className="zaq-file-preview" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose(); }} onClose={onClose}>
-    <header><h2 id={titleId}>{file.name}</h2><button type="button" onClick={onDownload} aria-label={`${t["Download"]} ${file.name}`}><ActivityIcon kind="download" /></button><button type="button" onClick={onClose} aria-label={t["Close preview"]}><ActivityIcon kind="close" /></button></header>
-    {unavailable && <p role="alert">{t["Preview unavailable. Download the file to open it."]}</p>}
-    <iframe ref={frame} name={`widget-preview-${titleId}`} title={`${t["Preview"]} ${file.name}`} sandbox="allow-forms allow-same-origin allow-scripts" />
-  </dialog>;
+    return () => { disposed = true; controller.abort(); cleanup?.(); };
+  }, [frame, file.message_id, file.attachment_index, session.pageId, session.conversationId]);
+  return <AttachmentPreviewDialog
+    name={file.name}
+    title={`${t["Preview"]} ${file.name}`}
+    closeLabel={t["Close preview"]}
+    open
+    portalContainer={trigger?.closest(".zaq-widget") ?? undefined}
+    onOpenChange={open => { if (!open) onClose(); }}
+    onCloseAutoFocus={event => { event.preventDefault(); if (trigger?.isConnected) trigger.focus(); }}
+    content={<iframe ref={setFrame} name={`widget-preview-${frameId}`} title={`${t["Preview"]} ${file.name}`} className="zaq-file-preview-frame" sandbox="allow-forms allow-same-origin allow-scripts" />}
+    footer={<div className="flex items-center justify-between gap-2 px-2 pb-2">
+      {(unavailable || downloadUnavailable) && <p role="alert">{unavailable ? t["Preview unavailable. Download the file to open it."] : t["File unavailable"]}</p>}
+      <Button type="button" variant="outline" disabled={downloading} onClick={onDownload} aria-label={`${t["Download"]} ${file.name}`}>{downloading ? t["Downloading…"] : t["Download"]}</Button>
+    </div>}
+  />;
 }
 
 function MessageDate() {

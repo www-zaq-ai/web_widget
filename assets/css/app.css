@@ -7,6 +7,22 @@
 @source "../react-components";
 @source "../../lib/web_widget_web";
 
+@theme inline {
+  --color-background: var(--zaq-widget-composer-background);
+  --color-foreground: var(--zaq-widget-text);
+  --color-popover: var(--zaq-widget-composer-background);
+  --color-border: var(--zaq-widget-border);
+  --color-input: var(--zaq-widget-border);
+  --color-primary: var(--zaq-widget-primary);
+  --color-primary-foreground: var(--zaq-widget-on-primary);
+  --color-muted: var(--zaq-widget-elevated);
+  --color-muted-foreground: var(--zaq-widget-muted);
+  --color-accent: var(--zaq-widget-accent-background);
+  --color-accent-foreground: var(--zaq-widget-text);
+  --color-ring: var(--zaq-widget-primary);
+  --color-destructive: var(--zaq-widget-error-text);
+}
+
 .widget-progress { pointer-events: none; }
 
 /* A Tailwind plugin that makes "hero-#{ICON}" classes available.
