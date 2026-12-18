@@ -27,8 +27,9 @@ type Step = {
   sequence?: number;
   duration_ms?: number;
 };
+type Source = { index: number; type: "document" | "memory"; label?: string };
 type Activity = { complete: string; running: string; failed: string };
-type Message = { activity?: Activity; timestamp?: string; dateSeparator?: string; id: string; role: "user" | "assistant"; content: string; steps?: Step[]; status?: "running" | "complete" | "failed"; error?: string | null };
+type Message = { activity?: Activity; timestamp?: string; dateSeparator?: string; id: string; role: "user" | "assistant"; content: string; steps?: Step[]; sources?: Source[]; status?: "running" | "complete" | "failed"; error?: string | null };
 type Config = {
   locale: string;
   theme: "auto" | "light" | "dark";
@@ -56,7 +57,7 @@ const convertMessage = (message: Message, fallbackError: string): ThreadMessageL
   id: message.id,
   role: message.role,
   content: message.content,
-  metadata: { custom: { activity: message.activity, steps: message.steps, error: message.error, hasContent: message.content.length > 0, timestamp: message.timestamp, dateSeparator: message.dateSeparator } },
+  metadata: { custom: { activity: message.activity, steps: message.steps, sources: message.sources, error: message.error, hasContent: message.content.length > 0, timestamp: message.timestamp, dateSeparator: message.dateSeparator } },
   ...(message.role === "assistant" && {
     status: message.status === "running"
       ? { type: "running" as const }
@@ -321,10 +322,29 @@ function AssistantMessage() {
       <div dir="auto" className="zaq-answer-content" data-streaming={running && hasContent}>
         <MessagePrimitive.Parts components={{ Text: AssistantMarkdown }} />
       </div>
+      <MessageSources />
       <MessageTime />
       {running && <WorkingIndicator label={hasContent ? t["Writing response"] : activeTools ? t["Working with tools"] : t["Preparing your answer"]} />}
       {error && <div className="zaq-response-error" role="alert"><ActivityIcon kind="failed" /><div><strong>{t["Couldn't finish this response"]}</strong><TextMessagePartProvider text={error}><AssistantMarkdown /></TextMessagePartProvider><span>{t["You can send another message below."]}</span></div></div>}
     </MessagePrimitive.Root></>
+  );
+}
+
+function MessageSources() {
+  const { strings: t } = useI18n();
+  const sources = useAuiState(s => s.message.metadata.custom.sources) as Source[] | undefined;
+  if (!sources?.length) return null;
+  return (
+    <ol className="zaq-message-sources" aria-label={t["Sources"]}>
+      {sources.map(source => {
+        const label = source.label || (source.type === "memory" ? t["General knowledge"] : t["Document"]);
+        return <li key={source.index} className="zaq-source" data-source-type={source.type} title={label}>
+          <span className="zaq-source-icon"><ActivityIcon kind={source.type === "memory" ? "assistant" : "document"} /></span>
+          <span className="zaq-source-index">[{source.index}]</span>
+          <bdi className="zaq-source-label">{label}</bdi>
+        </li>;
+      })}
+    </ol>
   );
 }
 
@@ -398,7 +418,7 @@ function ResponseStep({ step }: { step: Step }) {
   );
 }
 
-function ActivityIcon({ kind }: { kind: "assistant" | "tool" | "running" | "complete" | "failed" | "chevron" | "close" }) {
+function ActivityIcon({ kind }: { kind: "assistant" | "tool" | "running" | "complete" | "failed" | "chevron" | "close" | "document" }) {
   if (kind === "running") return <span className="zaq-spinner" aria-hidden="true" />;
   const paths = {
     assistant: "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z",
@@ -407,6 +427,7 @@ function ActivityIcon({ kind }: { kind: "assistant" | "tool" | "running" | "comp
     failed: "M12 8v5m0 3v.01M10 3h4l7 16H3L10 3Z",
     chevron: "m8 5 7 7-7 7",
     close: "m6 6 12 12M18 6 6 18",
+    document: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5M9 13h6m-6 4h4",
   };
   return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[kind]} /></svg>;
 }

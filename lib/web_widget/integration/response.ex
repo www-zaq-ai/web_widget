@@ -211,7 +211,8 @@ defmodule WebWidget.Integration.Response do
 
   defp history_message(_), do: %{}
 
-  defp with_tools(output, source), do: Map.merge(output, Map.take(source, [:tool_steps]))
+  defp with_tools(output, source),
+    do: Map.merge(output, Map.take(source, [:tool_steps, :sources]))
 
   defp history_timestamp(message, nil), do: message
   defp history_timestamp(message, time), do: Map.put(message, :timestamp, time)

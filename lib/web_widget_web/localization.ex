@@ -60,6 +60,9 @@ defmodule WebWidgetWeb.Localization do
         "Progress" => dgettext("widget", "Progress"),
         "Error details" => dgettext("widget", "Error details"),
         "Result" => dgettext("widget", "Result"),
+        "Sources" => dgettext("widget", "Sources"),
+        "Document" => dgettext("widget", "Document"),
+        "General knowledge" => dgettext("widget", "General knowledge"),
         "Waiting for the tool to return a result…" =>
           dgettext("widget", "Waiting for the tool to return a result…"),
         "This step could not be completed." =>

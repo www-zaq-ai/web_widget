@@ -77,3 +77,35 @@ test("tool activity and results fit a mobile conversation", async ({ page }, tes
   expect(composer!.y + composer!.height).toBeLessThanOrEqual(844);
   await page.screenshot({ path: testInfo.outputPath("mobile-activity.png") });
 });
+
+test("citation sources are listed below the answer and fit a mobile conversation", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/widget-demo");
+  const widget = page.frameLocator("#zaq-widget");
+  const input = widget.getByRole("textbox", { name: "Message", exact: true });
+  await input.fill("sources");
+  await input.press("Enter");
+  const answer = widget.locator('[data-role="assistant"]').last();
+  const sources = answer.getByRole("list", { name: "Sources" });
+  await expect(sources).toBeVisible();
+  await expect(answer.locator(".zaq-answer-content")).toContainText("unchanged [1]");
+  await expect(sources.getByRole("listitem")).toHaveText(["[1]Budget primitif 2026.pdf", "[2]General knowledge"]);
+  await expect(sources.locator('[data-source-type="document"]')).toHaveAttribute("title", "Budget primitif 2026.pdf");
+  expect(await widget.locator(".zaq-thread").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath("sources.png") });
+
+  await input.fill("hello");
+  await input.press("Enter");
+  await expect(widget.locator('[data-role="assistant"]').last()).toContainText("Hello! How can I help you today?");
+  await expect(widget.locator(".zaq-message-sources")).toHaveCount(1);
+});
+
+test("citation sources without a label use a localized type name", async ({ page }) => {
+  await page.goto("/widget-demo?widget_id=locale-fr&language=fr");
+  const widget = page.frameLocator("#zaq-widget");
+  const input = widget.getByRole("textbox", { name: "Message", exact: true });
+  await input.fill("sources");
+  await input.press("Enter");
+  const sources = widget.getByRole("list", { name: "Sources" });
+  await expect(sources.getByRole("listitem").last()).toHaveText("[2]Connaissances générales");
+});

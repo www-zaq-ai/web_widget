@@ -50,11 +50,11 @@ All properties in this table accept CSS color values, for example `#7c3aed`,
 | `--zaq-widget-on-primary` | Text/icons on primary-colored surfaces, including the send button | `#ffffff` | `#040b12` |
 | `--zaq-widget-background` | Open conversation background and reopen button background | `#fafafa` | `#040b12` |
 | `--zaq-widget-text` | Main text and close icon | `#0c1324` | `#f3f5f7` |
-| `--zaq-widget-muted` | Placeholder, timestamps, secondary labels and footer text | `#43536d` | `#a0b2c8` |
-| `--zaq-widget-composer-background` | Message composer, activity-step surfaces and conversation sidebar | `#ffffff` | `#0d141c` |
+| `--zaq-widget-muted` | Placeholder, timestamps, source numbers, secondary labels and footer text | `#43536d` | `#a0b2c8` |
+| `--zaq-widget-composer-background` | Message composer, activity-step and source surfaces, and conversation sidebar | `#ffffff` | `#0d141c` |
 | `--zaq-widget-elevated` | User message bubbles, Markdown code backgrounds and table headings | `#e2e8f0` | `#1f2b35` |
 | `--zaq-widget-accent-background` | Selected conversation background when the conversation list is enabled | `#e6f8fb` | `#031d2a` |
-| `--zaq-widget-border` | Composer, close button, dividers, activity-step and Markdown borders | `#e2e8f0` | `#1f2b35` |
+| `--zaq-widget-border` | Composer, close button, dividers, activity-step, source and Markdown borders | `#e2e8f0` | `#1f2b35` |
 | `--zaq-widget-shadow` | Composer shadow color; the shadow's offset and blur remain fixed | `#0000000c` | `#00000040` |
 | `--zaq-widget-error-border` | Failed activity, failed step and response-error borders | `#ea003e` | `#7f1d2f` |
 | `--zaq-widget-error-background` | Failed activity and response-error backgrounds | `#fffafa` | `#200d12` |

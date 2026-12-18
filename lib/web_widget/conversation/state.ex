@@ -31,6 +31,7 @@ defmodule WebWidget.Conversation.State do
         timestamp: Map.get(payload, :timestamp, DateTime.to_iso8601(DateTime.utc_now())),
         status: "running",
         steps: [],
+        sources: Map.get(payload, :sources, []),
         error: nil
       }
 
@@ -46,7 +47,10 @@ defmodule WebWidget.Conversation.State do
 
   def apply_event(state, %{type: "response.message.edit", payload: payload}) do
     update_message(state, payload.id, fn message ->
-      %{message | content: payload.content, steps: snapshot_steps(message.steps, payload)}
+      put_sources(
+        %{message | content: payload.content, steps: snapshot_steps(message.steps, payload)},
+        payload
+      )
     end)
   end
 
@@ -74,12 +78,15 @@ defmodule WebWidget.Conversation.State do
   def apply_event(state, %{type: "response.message.complete", payload: payload}) do
     state
     |> update_message(payload.id, fn message ->
-      %{
-        message
-        | content: payload.content,
-          status: "complete",
-          steps: finish_steps(snapshot_steps(message.steps, payload), "completed")
-      }
+      put_sources(
+        %{
+          message
+          | content: payload.content,
+            status: "complete",
+            steps: finish_steps(snapshot_steps(message.steps, payload), "completed")
+        },
+        payload
+      )
     end)
     |> finish(payload.id)
   end
@@ -105,7 +112,12 @@ defmodule WebWidget.Conversation.State do
       | messages:
           Enum.map(
             messages,
-            &Map.merge(&1, %{status: "complete", steps: Map.get(&1, :steps, []), error: nil})
+            &Map.merge(&1, %{
+              status: "complete",
+              steps: Map.get(&1, :steps, []),
+              sources: Map.get(&1, :sources, []),
+              error: nil
+            })
           ),
         error: nil
     }
@@ -152,6 +164,9 @@ defmodule WebWidget.Conversation.State do
     do: %{state | pending_reply: nil, typing: false}
 
   defp finish(state, _id), do: state
+
+  defp put_sources(message, %{sources: sources}), do: Map.put(message, :sources, sources)
+  defp put_sources(message, _payload), do: message
 
   defp snapshot_steps(previous, %{steps: steps}) do
     tools = Enum.filter(previous, &(&1.kind in ["tool_call", "tool_result"]))

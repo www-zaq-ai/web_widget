@@ -10,6 +10,8 @@ defmodule WebWidget.Protocol.Response do
     "unknown" => "unknown"
   }
 
+  @citation_types ["document", "memory"]
+
   def normalize(%{type: type, widget_id: widget, conversation_id: conversation} = event) do
     with true <- nonblank?(widget) and nonblank?(conversation),
          {:ok, payload} <- payload(type, Map.get(event, :payload), event) do
@@ -36,7 +38,14 @@ defmodule WebWidget.Protocol.Response do
     with true <- nonblank?(id) and is_binary(content),
          {:ok, timestamp} <- timestamp(message),
          {:ok, tools} <- tool_snapshot(message) do
-      {:ok, %{payload: %{id: id, content: content} |> Map.merge(timestamp) |> Map.merge(tools)}}
+      {:ok,
+       %{
+         payload:
+           %{id: id, content: content}
+           |> Map.merge(timestamp)
+           |> Map.merge(tools)
+           |> Map.merge(citations(message))
+       }}
     else
       _ -> :error
     end
@@ -122,7 +131,11 @@ defmodule WebWidget.Protocol.Response do
          {:ok, timestamp} <- timestamp(message),
          {:ok, tools} <- tool_snapshot(message) do
       {:ok,
-       message |> Map.take([:id, :role, :content]) |> Map.merge(timestamp) |> Map.merge(tools)}
+       message
+       |> Map.take([:id, :role, :content])
+       |> Map.merge(timestamp)
+       |> Map.merge(tools)
+       |> Map.merge(citations(message))}
     else
       _ -> :error
     end
@@ -193,6 +206,36 @@ defmodule WebWidget.Protocol.Response do
 
   defp public_tool_text?(value),
     do: nonblank?(value) and byte_size(value) <= 256 and String.valid?(value)
+
+  # Citations supplement an answer, so invalid entries are dropped instead of
+  # rejecting the message that carries them.
+  defp citations(%{sources: sources}) when is_list(sources) do
+    sources =
+      sources
+      |> Enum.flat_map(&citation/1)
+      |> Enum.uniq_by(& &1.index)
+      |> Enum.sort_by(& &1.index)
+
+    %{sources: sources}
+  end
+
+  defp citations(_), do: %{}
+
+  defp citation(%{"index" => index, "type" => type} = source)
+       when is_integer(index) and index > 0 and type in @citation_types do
+    public = %{index: index, type: type}
+
+    case Map.get(source, "label") do
+      nil -> [public]
+      label -> if public_tool_text?(label), do: [Map.put(public, :label, label)], else: []
+    end
+  end
+
+  # Standalone delivery normalizes again in LiveView; keep normalized entries stable.
+  defp citation(%{index: index, type: type} = source),
+    do: citation(%{"index" => index, "type" => type, "label" => Map.get(source, :label)})
+
+  defp citation(_), do: []
 
   defp valid_duration?(nil), do: true
   defp valid_duration?(value), do: is_integer(value) and value >= 0

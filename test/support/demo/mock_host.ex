@@ -86,10 +86,17 @@ defmodule WebWidget.MockHost do
     text = String.downcase(String.trim(event.message.content))
 
     answer =
-      if text == "hello",
-        do: "Hello! How can I help you today?",
-        else:
+      cond do
+        text == "hello" ->
+          "Hello! How can I help you today?"
+
+        text == "sources" ->
+          "The 2026 council budget keeps the property tax rate unchanged [1]. " <>
+            "Rates are usually voted each spring [2]."
+
+        true ->
           "This is a prototype response to “#{event.message.content}”. No live search was performed."
+      end
 
     prefix = [
       response(event, "response.typing", %{active: true}),
@@ -163,7 +170,11 @@ defmodule WebWidget.MockHost do
             content: String.slice(answer, 0, div(String.length(answer), 2))
           }),
           response(event, "response.message.edit", %{id: id, content: answer}),
-          response(event, "response.message.complete", %{id: id, content: answer})
+          response(
+            event,
+            "response.message.complete",
+            Map.merge(%{id: id, content: answer}, sources(text))
+          )
         ]
       end
 
@@ -172,6 +183,16 @@ defmodule WebWidget.MockHost do
       Enum.drop(ending, -1) ++
       [response(event, "response.typing", %{active: false}), List.last(ending)]
   end
+
+  defp sources("sources"),
+    do: %{
+      sources: [
+        %{"index" => 1, "type" => "document", "label" => "Budget primitif 2026.pdf"},
+        %{"index" => 2, "type" => "memory"}
+      ]
+    }
+
+  defp sources(_text), do: %{}
 
   defp step(event, id, step_id, state, label, content \\ nil, kind \\ "tool_call"),
     do:
