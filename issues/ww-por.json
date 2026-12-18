@@ -6,9 +6,15 @@
   "description": "Implement the approved PR #37 follow-up: validate malformed citations and safe indexes, scope citation events to the shared contract including partial failures, consolidate test fixtures, and make long labels readable. ZAQ #1031 owns marker normalization and replay.",
   "id": "ww-por",
   "labels": [],
+  "comments": [
+    {
+      "text": "Implemented locally on fix/pr-37-citation-sources, based on GitHub PR #37 at 8fcf7e0. The widget accepts public sources on cited partial failures and scopes other updates to supported events. Malformed lists are ignored, citation indexes are JS-safe, and long filenames wrap. No citation-count cap or producer-label translation. Validated with Elixir 1.19.5 mix precommit (373 tests, 0 failures), asset rebuild, and Playwright response/locale specs (36 passed on Chromium, Firefox, WebKit). ZAQ #1031 retains responsibility for public body normalization and replay.",
+      "timestamp": "2026-12-18T18:34:25Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "Align widget citation sources with ZAQ delivery (#37)",
   "type": "task",
-  "updated_at": "2026-12-18T18:19:37Z"
+  "updated_at": "2026-12-18T18:34:25Z"
 }
