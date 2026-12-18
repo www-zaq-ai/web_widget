@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-18T18:19:23Z",
+  "description": "Implement the approved PR #37 follow-up: validate malformed citations and safe indexes, scope citation events to the shared contract including partial failures, consolidate test fixtures, and make long labels readable. ZAQ #1031 owns marker normalization and replay.",
+  "id": "ww-por",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Align widget citation sources with ZAQ delivery (#37)",
+  "type": "task",
+  "updated_at": "2026-12-18T18:19:23Z"
+}
