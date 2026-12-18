@@ -322,10 +322,10 @@ function AssistantMessage() {
       <div dir="auto" className="zaq-answer-content" data-streaming={running && hasContent}>
         <MessagePrimitive.Parts components={{ Text: AssistantMarkdown }} />
       </div>
-      <MessageSources />
-      <MessageTime />
       {running && <WorkingIndicator label={hasContent ? t["Writing response"] : activeTools ? t["Working with tools"] : t["Preparing your answer"]} />}
       {error && <div className="zaq-response-error" role="alert"><ActivityIcon kind="failed" /><div><strong>{t["Couldn't finish this response"]}</strong><TextMessagePartProvider text={error}><AssistantMarkdown /></TextMessagePartProvider><span>{t["You can send another message below."]}</span></div></div>}
+      <MessageSources />
+      <MessageTime />
     </MessagePrimitive.Root></>
   );
 }
@@ -335,10 +335,10 @@ function MessageSources() {
   const sources = useAuiState(s => s.message.metadata.custom.sources) as Source[] | undefined;
   if (!sources?.length) return null;
   return (
-    <ol className="zaq-message-sources" aria-label={t["Sources"]}>
+    <ol className="zaq-message-sources" role="list" aria-label={t["Sources"]}>
       {sources.map(source => {
         const label = source.label || (source.type === "memory" ? t["General knowledge"] : t["Document"]);
-        return <li key={source.index} className="zaq-source" data-source-type={source.type} title={label}>
+        return <li key={source.index} className="zaq-source">
           <span className="zaq-source-icon"><ActivityIcon kind={source.type === "memory" ? "assistant" : "document"} /></span>
           <span className="zaq-source-index">[{source.index}]</span>
           <bdi className="zaq-source-label">{label}</bdi>

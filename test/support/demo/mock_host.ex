@@ -92,7 +92,8 @@ defmodule WebWidget.MockHost do
 
         text == "sources" ->
           "The 2026 council budget keeps the property tax rate unchanged [1]. " <>
-            "Rates are usually voted each spring [2]."
+            "Rates are usually voted each spring [2]. " <>
+            "The fiscal year normally runs for twelve months [3]."
 
         true ->
           "This is a prototype response to “#{event.message.content}”. No live search was performed."
@@ -154,29 +155,7 @@ defmodule WebWidget.MockHost do
           ]
       end
 
-    ending =
-      if text == "fail" do
-        [
-          response(event, "response.message.failed", %{
-            message_id: id,
-            code: "mock_tool_failed",
-            message: "Unable to complete this response. Try another message."
-          })
-        ]
-      else
-        [
-          response(event, "response.message.edit", %{
-            id: id,
-            content: String.slice(answer, 0, div(String.length(answer), 2))
-          }),
-          response(event, "response.message.edit", %{id: id, content: answer}),
-          response(
-            event,
-            "response.message.complete",
-            Map.merge(%{id: id, content: answer}, sources(text))
-          )
-        ]
-      end
+    ending = answer_events(event, id, text, answer)
 
     prefix ++
       steps ++
@@ -184,11 +163,57 @@ defmodule WebWidget.MockHost do
       [response(event, "response.typing", %{active: false}), List.last(ending)]
   end
 
+  defp answer_events(event, id, "fail", _answer) do
+    [
+      response(event, "response.message.failed", %{
+        message_id: id,
+        code: "mock_tool_failed",
+        message: "Unable to complete this response. Try another message."
+      })
+    ]
+  end
+
+  defp answer_events(event, id, "fail sources", _answer) do
+    partial = "The council published a draft budget [1]."
+
+    [
+      response(event, "response.message.edit", %{id: id, content: partial}),
+      response(event, "response.message.failed", %{
+        message_id: id,
+        code: "mock_output_limit",
+        message: partial <> "\n\nThe answer reached the output limit.",
+        sources: [
+          %{
+            "index" => 1,
+            "type" => "document",
+            "label" => "ميزانية-" <> String.duplicate("Budget2026", 12) <> ".pdf"
+          }
+        ]
+      })
+    ]
+  end
+
+  defp answer_events(event, id, text, answer) do
+    [
+      response(event, "response.message.edit", %{
+        id: id,
+        content: String.slice(answer, 0, div(String.length(answer), 2))
+      }),
+      response(event, "response.message.edit", %{id: id, content: answer}),
+      response(
+        event,
+        "response.message.complete",
+        Map.merge(%{id: id, content: answer}, sources(text))
+      )
+    ]
+  end
+
   defp sources("sources"),
     do: %{
       sources: [
         %{"index" => 1, "type" => "document", "label" => "Budget primitif 2026.pdf"},
-        %{"index" => 2, "type" => "memory"}
+        %{"index" => 2, "type" => "memory"},
+        %{"index" => 3, "type" => "memory", "label" => "llm-general-knowledge"}
       ]
     }
 

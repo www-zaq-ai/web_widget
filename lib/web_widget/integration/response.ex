@@ -154,8 +154,10 @@ defmodule WebWidget.Integration.Response do
   def error_text(_), do: "Unable to complete this request."
 
   defp payload(type, %{body: body} = payload, id)
-       when type in [:message_create, :message_edit, :message_complete] and is_binary(body),
-       do: {:ok, with_public_facts(%{id: id, content: body}, payload)}
+       when type in [:message_create, :message_edit, :message_complete] and is_binary(body) do
+    fields = if type == :message_create, do: [:tool_steps], else: [:tool_steps, :sources]
+    {:ok, with_public_facts(%{id: id, content: body}, payload, fields)}
+  end
 
   defp payload(:typing, %{active: active}, _), do: {:ok, %{active: active}}
 
@@ -179,7 +181,8 @@ defmodule WebWidget.Integration.Response do
       {:ok,
        with_public_facts(
          %{message_id: id, code: "response_failed", message: failure_message(payload)},
-         payload
+         payload,
+         [:tool_steps, :sources]
        )}
 
   defp payload(:error, payload, _),
@@ -202,17 +205,20 @@ defmodule WebWidget.Integration.Response do
   defp failure_message(_), do: "Unable to complete this response."
 
   defp history_message(message) when is_map(message) do
+    fields =
+      if Map.get(message, :role) == "assistant", do: [:tool_steps, :sources], else: [:tool_steps]
+
     message
     |> Map.take([:id, :role, :content, :timestamp])
     |> Map.put(:id, to_string(Map.get(message, :message_id, Map.get(message, :id))))
     |> history_timestamp(Map.get(message, :provider_sent_at))
-    |> with_public_facts(message)
+    |> with_public_facts(message, fields)
   end
 
   defp history_message(_), do: %{}
 
-  defp with_public_facts(output, source),
-    do: Map.merge(output, Map.take(source, [:tool_steps, :sources]))
+  defp with_public_facts(output, source, fields \\ [:tool_steps]),
+    do: Map.merge(output, Map.take(source, fields))
 
   defp history_timestamp(message, nil), do: message
   defp history_timestamp(message, time), do: Map.put(message, :timestamp, time)

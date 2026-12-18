@@ -31,7 +31,7 @@ defmodule WebWidget.Conversation.State do
         timestamp: Map.get(payload, :timestamp, DateTime.to_iso8601(DateTime.utc_now())),
         status: "running",
         steps: [],
-        sources: Map.get(payload, :sources, []),
+        sources: [],
         error: nil
       }
 
@@ -94,7 +94,14 @@ defmodule WebWidget.Conversation.State do
   def apply_event(state, %{type: "response.message.failed", payload: payload}) do
     state
     |> update_message(payload.message_id, fn message ->
-      %{message | steps: snapshot_steps(message.steps, payload)}
+      # A cumulative failure body can already include the streamed preview.
+      content =
+        if String.starts_with?(payload.message, String.trim(message.content)),
+          do: "",
+          else: message.content
+
+      %{message | content: content, steps: snapshot_steps(message.steps, payload)}
+      |> put_sources(payload)
     end)
     |> fail_message(payload.message_id, payload.message)
     |> finish(payload.message_id)

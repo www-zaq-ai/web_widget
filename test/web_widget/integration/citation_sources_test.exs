@@ -1,6 +1,8 @@
 defmodule WebWidget.Integration.CitationSourcesTest do
   use ExUnit.Case, async: true
 
+  import WebWidget.TestIntegration.ChatHost, only: [apply_host: 3]
+
   alias WebWidget.Conversation.State
   alias WebWidget.Integration.Response
 
@@ -96,6 +98,9 @@ defmodule WebWidget.Integration.CitationSourcesTest do
       %{"index" => 5, "type" => "document", "label" => ""},
       %{"index" => 6, "type" => "document", "label" => String.duplicate("a", 257)},
       %{"index" => 7, "label" => "Untyped.pdf"},
+      %{"index" => 8, "type" => "document", "label" => <<255>>},
+      %{"index" => 9_007_199_254_740_992, "type" => "memory"},
+      %{"index" => 9_007_199_254_740_991, "type" => "memory"},
       "data_source/private/file-id",
       @document,
       Map.put(@document, "label", "Duplicate.pdf")
@@ -110,17 +115,93 @@ defmodule WebWidget.Integration.CitationSourcesTest do
 
     assert kept == [
              %{index: 1, type: "document", label: "Guide.pdf"},
-             %{index: 3, type: "document", label: "Third.pdf"}
+             %{index: 3, type: "document", label: "Third.pdf"},
+             %{index: 9_007_199_254_740_991, type: "memory"}
            ]
+  end
 
-    for invalid <- [nil, "Guide.pdf", %{"index" => 1}] do
-      ignored =
-        State.new()
-        |> apply_host(:message_create, %{body: ""})
-        |> apply_host(:message_complete, %{body: "Answer", sources: invalid})
+  test "malformed collections are ignored even when a message already has sources" do
+    edited =
+      State.new()
+      |> apply_host(:message_create, %{body: ""})
+      |> apply_host(:message_edit, %{body: "See [1]", sources: [@document]})
 
-      assert [%{content: "Answer", status: "complete", sources: []}] = ignored.messages
+    for invalid <- [nil, "Guide.pdf", %{"index" => 1}, [@memory | :invalid]] do
+      ignored = apply_host(edited, :message_complete, %{body: "Answer", sources: invalid})
+
+      assert [%{content: "Answer", status: "complete", sources: [%{index: 1}]}] = ignored.messages
     end
+  end
+
+  test "failed responses replace sources and settle tool snapshots without duplicating partial text" do
+    edited =
+      State.new()
+      |> apply_host(:message_create, %{body: ""})
+      |> apply_host(:message_edit, %{body: "See [1]", sources: [@document]})
+
+    failed =
+      apply_host(edited, :message_failed, %{
+        body: "See [1] and [2].\n\nThe answer reached the output limit.",
+        sources: [@document, @memory],
+        tool_steps: [
+          %{
+            "id" => "search",
+            "kind" => "tool",
+            "name" => "Search",
+            "sequence" => 1,
+            "state" => "failed"
+          }
+        ]
+      })
+
+    assert [
+             %{
+               status: "failed",
+               content: "",
+               error: "See [1] and [2].\n\nThe answer reached the output limit.",
+               sources: [%{index: 1}, %{index: 2}],
+               steps: [%{id: "search", state: "failed"}]
+             }
+           ] = failed.messages
+
+    assert apply_host(failed, :message_edit, %{body: "Late edit", sources: []}) == failed
+  end
+
+  test "a failure without cited text preserves the preview, and sources can be preserved or cleared" do
+    initial = apply_host(State.new(), :message_create, %{body: ""})
+    edited = apply_host(initial, :message_edit, %{body: "See [1]", sources: [@document]})
+    failed = %{body: "Unable to finish."}
+
+    assert [%{content: "", sources: []}] = apply_host(initial, :message_failed, failed).messages
+
+    assert [%{content: "See [1]", sources: [%{index: 1}]}] =
+             apply_host(edited, :message_failed, failed).messages
+
+    assert [%{content: "See [1]", sources: []}] =
+             apply_host(edited, :message_failed, Map.put(failed, :sources, [])).messages
+  end
+
+  test "creates, steps and user history do not carry citation updates" do
+    created = apply_host(State.new(), :message_create, %{body: "", sources: [@memory]})
+    assert [%{sources: []}] = created.messages
+
+    edited = apply_host(created, :message_edit, %{body: "See [1]", sources: [@document]})
+    assert apply_host(edited, :message_step, %{tool_steps: [], sources: [@memory]}) == edited
+
+    response = %{
+      protocol_version: 2,
+      type: :conversation_history,
+      conversation_id: "chat",
+      payload: %{
+        messages: [
+          %{message_id: "saved", position: 1, role: "user", content: "Hi", sources: [@memory]}
+        ]
+      }
+    }
+
+    assert {:ok, encoded, [1]} = Response.history(response, "12")
+    assert [row] = encoded.payload.messages
+    refute Map.has_key?(row, :sources)
   end
 
   test "normalizing delivered sources again keeps them unchanged" do
@@ -134,19 +215,5 @@ defmodule WebWidget.Integration.CitationSourcesTest do
     assert {:ok, normalized} = WebWidget.Protocol.Response.normalize(event)
     assert [%{label: "Guide.pdf"}, %{index: 2}] = normalized.payload.sources
     assert WebWidget.Protocol.Response.normalize(normalized) == {:ok, normalized}
-  end
-
-  defp apply_host(state, type, payload) do
-    response = %{
-      protocol_version: 2,
-      type: type,
-      conversation_id: "chat",
-      message_id: "transport",
-      payload: payload
-    }
-
-    event = "response." <> (type |> Atom.to_string() |> String.replace("_", "."))
-    assert {:ok, encoded} = Response.encode(event, response, "12")
-    State.apply_event(state, encoded)
   end
 end

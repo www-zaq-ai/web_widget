@@ -22,7 +22,7 @@ defmodule WebWidgetWeb.PageControllerTest do
              ]
 
       assert LazyHTML.attribute(scripts, "data-widget-id") == [id]
-      assert LazyHTML.query(document, "#explore article") |> Enum.count() == 7
+      assert LazyHTML.query(document, "#explore article") |> Enum.count() == 8
 
       if id == "42" do
         {:ok, snippet} = Installation.script(42, "http://www.example.com")

@@ -89,8 +89,12 @@ test("citation sources are listed below the answer and fit a mobile conversation
   const sources = answer.getByRole("list", { name: "Sources" });
   await expect(sources).toBeVisible();
   await expect(answer.locator(".zaq-answer-content")).toContainText("unchanged [1]");
-  await expect(sources.getByRole("listitem")).toHaveText(["[1]Budget primitif 2026.pdf", "[2]General knowledge"]);
-  await expect(sources.locator('[data-source-type="document"]')).toHaveAttribute("title", "Budget primitif 2026.pdf");
+  await expect(sources.getByRole("listitem")).toHaveText([
+    "[1]Budget primitif 2026.pdf",
+    "[2]General knowledge",
+    "[3]llm-general-knowledge",
+  ]);
+  await expect(sources.getByText("Budget primitif 2026.pdf")).toBeVisible();
   expect(await widget.locator(".zaq-thread").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("sources.png") });
 
@@ -107,5 +111,32 @@ test("citation sources without a label use a localized type name", async ({ page
   await input.fill("sources");
   await input.press("Enter");
   const sources = widget.getByRole("list", { name: "Sources" });
-  await expect(sources.getByRole("listitem").last()).toHaveText("[2]Connaissances générales");
+  await expect(sources.getByRole("listitem").nth(1)).toHaveText("[2]Connaissances générales");
+  await expect(sources.getByRole("listitem").last()).toHaveText("[3]llm-general-knowledge");
+});
+
+test("a failed answer shows its sources and wraps a long mixed-direction filename on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/widget-demo?widget_id=locale-ar&language=ar");
+  const widget = page.frameLocator("#zaq-widget");
+  const input = widget.getByRole("textbox", { name: "الرسالة", exact: true });
+  await input.fill("fail sources");
+  await input.press("Enter");
+
+  const answer = widget.locator('[data-role="assistant"]').last();
+  const alert = answer.getByRole("alert");
+  await expect(alert).toContainText("The council published a draft budget [1].");
+  await expect(alert).toContainText("The answer reached the output limit.");
+  await expect(answer.locator(".zaq-answer-content")).toBeEmpty();
+
+  const sources = answer.getByRole("list", { name: "المصادر" });
+  await expect(answer.locator('[role="alert"] + .zaq-message-sources')).toBeVisible();
+  const filename = `ميزانية-${"Budget2026".repeat(12)}.pdf`;
+  await expect(sources.getByRole("listitem")).toHaveText(`[1]${filename}`);
+  const label = sources.getByText(filename);
+  expect(await label.evaluate(el => {
+    const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+    return el.clientHeight > lineHeight && el.scrollWidth <= el.clientWidth;
+  })).toBe(true);
+  expect(await widget.locator(".zaq-thread").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

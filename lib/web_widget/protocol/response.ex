@@ -11,6 +11,7 @@ defmodule WebWidget.Protocol.Response do
   }
 
   @citation_types ["document", "memory"]
+  @max_citation_index 9_007_199_254_740_991
 
   def normalize(%{type: type, widget_id: widget, conversation_id: conversation} = event) do
     with true <- nonblank?(widget) and nonblank?(conversation),
@@ -38,13 +39,15 @@ defmodule WebWidget.Protocol.Response do
     with true <- nonblank?(id) and is_binary(content),
          {:ok, timestamp} <- timestamp(message),
          {:ok, tools} <- tool_snapshot(message) do
+      sources = if type == "response.message.create", do: %{}, else: citations(message)
+
       {:ok,
        %{
          payload:
            %{id: id, content: content}
            |> Map.merge(timestamp)
            |> Map.merge(tools)
-           |> Map.merge(citations(message))
+           |> Map.merge(sources)
        }}
     else
       _ -> :error
@@ -92,7 +95,13 @@ defmodule WebWidget.Protocol.Response do
        ) do
     with true <- nonblank?(id) and nonblank?(code) and nonblank?(message),
          {:ok, tools} <- tool_snapshot(payload) do
-      {:ok, %{payload: Map.merge(%{message_id: id, code: code, message: message}, tools)}}
+      {:ok,
+       %{
+         payload:
+           %{message_id: id, code: code, message: message}
+           |> Map.merge(tools)
+           |> Map.merge(citations(payload))
+       }}
     else
       _ -> :error
     end
@@ -130,12 +139,14 @@ defmodule WebWidget.Protocol.Response do
     with true <- nonblank?(id) and role in ["user", "assistant"] and is_binary(content),
          {:ok, timestamp} <- timestamp(message),
          {:ok, tools} <- tool_snapshot(message) do
+      sources = if role == "assistant", do: citations(message), else: %{}
+
       {:ok,
        message
        |> Map.take([:id, :role, :content])
        |> Map.merge(timestamp)
        |> Map.merge(tools)
-       |> Map.merge(citations(message))}
+       |> Map.merge(sources)}
     else
       _ -> :error
     end
@@ -205,11 +216,12 @@ defmodule WebWidget.Protocol.Response do
   defp tool_step(_), do: :error
 
   defp public_text?(value),
-    do: nonblank?(value) and byte_size(value) <= 256 and String.valid?(value)
+    do: is_binary(value) and byte_size(value) <= 256 and String.valid?(value) and nonblank?(value)
 
   # Citations supplement an answer, so invalid entries are dropped instead of
   # rejecting the message that carries them.
-  defp citations(%{sources: sources}) when is_list(sources) do
+  # In a guard, length/1 also rejects improper lists before Enum traverses them.
+  defp citations(%{sources: sources}) when is_integer(length(sources)) do
     sources =
       sources
       |> Enum.flat_map(&citation/1)
@@ -222,7 +234,8 @@ defmodule WebWidget.Protocol.Response do
   defp citations(_), do: %{}
 
   defp citation(%{"index" => index, "type" => type} = source)
-       when is_integer(index) and index > 0 and type in @citation_types do
+       when is_integer(index) and index > 0 and index <= @max_citation_index and
+              type in @citation_types do
     public = %{index: index, type: type}
 
     case Map.get(source, "label") do

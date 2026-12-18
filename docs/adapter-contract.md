@@ -890,20 +890,24 @@ outcome, over the existing LiveView connection.
 
 ### Public citation sources
 
-ZAQ may attach optional `sources` to message edits, completions and canonical
-display-history messages. They describe the numbered references (`[1]`, `[2]`)
-written in the answer body. Each public entry contains a positive integer
-`index` matching that reference, `type` (`document` or `memory`) and an optional
-display `label`, such as a file name. Internal document paths and identities are
-never sent to the widget. The adapter keeps only these three fields.
+ZAQ may attach optional `sources` to assistant message edits, completions, failures
+that include a partial answer, and canonical assistant display-history messages.
+They describe the numbered references (`[1]`, `[2]`) in the public body. Each
+entry contains an integer `index` from 1 to 9,007,199,254,740,991 (JavaScript's
+maximum safe integer), `type` (`document` or `memory`) and an optional display
+`label`, such as a file name. A supplied label must be nonblank UTF-8 and at most
+256 bytes. ZAQ resolves references, assigns their numbers, and removes internal
+document paths and identities from the public body and source metadata. The
+adapter keeps only `index`, `type` and `label`.
 
 Sources supplement an answer; they never invalidate it. Entries with an invalid
-index or type, a blank or oversized label, or a repeated index are dropped
-individually, and a `sources` value that is not a list is ignored. The remaining
-entries are ordered by index. A message carrying `sources` replaces its previous
+index, type or label are dropped individually; the first valid entry for an index
+is kept. A `sources` value that is not a proper list is ignored. The remaining
+entries are ordered by index. An update carrying `sources` replaces the previous
 list; omission preserves it, and an empty list clears it. History restores the
-same public facts. The React assistant message lists them below the answer,
-falling back to a localized type name when a label is absent.
+same public facts. The widget shows sources below the answer or failure body,
+displaying supplied labels as-is and using a localized type name when a label
+is absent.
 
 Shared Response uses semantic `type`, `protocol_version: 2`, `request_id`, optional
 `conversation_id`/`message_id` and public `payload`. Map this into the existing UI
