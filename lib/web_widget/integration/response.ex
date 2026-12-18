@@ -155,7 +155,7 @@ defmodule WebWidget.Integration.Response do
 
   defp payload(type, %{body: body} = payload, id)
        when type in [:message_create, :message_edit, :message_complete] and is_binary(body),
-       do: {:ok, with_tools(%{id: id, content: body}, payload)}
+       do: {:ok, with_public_facts(%{id: id, content: body}, payload)}
 
   defp payload(:typing, %{active: active}, _), do: {:ok, %{active: active}}
 
@@ -166,18 +166,18 @@ defmodule WebWidget.Integration.Response do
        ),
        do:
          {:ok,
-          with_tools(
+          with_public_facts(
             %{id: step, message_id: id, kind: "status", state: "updated", label: label},
             payload
           )}
 
   defp payload(:message_step, %{tool_steps: _} = payload, id),
-    do: {:ok, with_tools(%{message_id: id}, payload)}
+    do: {:ok, with_public_facts(%{message_id: id}, payload)}
 
   defp payload(:message_failed, payload, id),
     do:
       {:ok,
-       with_tools(
+       with_public_facts(
          %{message_id: id, code: "response_failed", message: failure_message(payload)},
          payload
        )}
@@ -206,12 +206,12 @@ defmodule WebWidget.Integration.Response do
     |> Map.take([:id, :role, :content, :timestamp])
     |> Map.put(:id, to_string(Map.get(message, :message_id, Map.get(message, :id))))
     |> history_timestamp(Map.get(message, :provider_sent_at))
-    |> with_tools(message)
+    |> with_public_facts(message)
   end
 
   defp history_message(_), do: %{}
 
-  defp with_tools(output, source),
+  defp with_public_facts(output, source),
     do: Map.merge(output, Map.take(source, [:tool_steps, :sources]))
 
   defp history_timestamp(message, nil), do: message

@@ -191,7 +191,7 @@ defmodule WebWidget.Protocol.Response do
     duration = Map.get(step, "duration_ms")
     label = Map.get(step, "label", name)
 
-    with true <- Enum.all?([id, name, label], &public_tool_text?/1),
+    with true <- Enum.all?([id, name, label], &public_text?/1),
          true <- is_integer(sequence) and sequence > 0,
          {:ok, state} <- Map.fetch(@tool_states, state),
          true <- valid_duration?(duration) do
@@ -204,7 +204,7 @@ defmodule WebWidget.Protocol.Response do
 
   defp tool_step(_), do: :error
 
-  defp public_tool_text?(value),
+  defp public_text?(value),
     do: nonblank?(value) and byte_size(value) <= 256 and String.valid?(value)
 
   # Citations supplement an answer, so invalid entries are dropped instead of
@@ -227,7 +227,7 @@ defmodule WebWidget.Protocol.Response do
 
     case Map.get(source, "label") do
       nil -> [public]
-      label -> if public_tool_text?(label), do: [Map.put(public, :label, label)], else: []
+      label -> if public_text?(label), do: [Map.put(public, :label, label)], else: []
     end
   end
 
