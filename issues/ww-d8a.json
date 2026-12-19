@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-19T13:03:50Z",
+  "description": "Resolve Vite 7, zod 4 and semver 6 vulnerabilities with minimal lockfile updates. Verify npm ci, audit, unit, build and citation/browser coverage on chore/widget-asset-security.",
+  "id": "ww-d8a",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Patch widget npm audit findings",
+  "type": "task",
+  "updated_at": "2026-12-19T13:03:50Z"
+}
