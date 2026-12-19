@@ -133,6 +133,15 @@ msgstr "Détails de l’erreur"
 msgid "Result"
 msgstr "Résultat"
 
+msgid "Sources"
+msgstr "Sources"
+
+msgid "Document"
+msgstr "Document"
+
+msgid "General knowledge"
+msgstr "Connaissances générales"
+
 msgid "Waiting for the tool to return a result…"
 msgstr "En attente du résultat de l’outil…"
 

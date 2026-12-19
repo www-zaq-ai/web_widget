@@ -203,6 +203,18 @@ msgstr ""
 msgid "Result"
 msgstr ""
 
+#, elixir-autogen, elixir-format
+msgid "Sources"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Document"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "General knowledge"
+msgstr ""
+
 #: lib/web_widget_web/localization.ex:51
 #, elixir-autogen, elixir-format
 msgid "Running"

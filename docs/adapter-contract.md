@@ -888,6 +888,27 @@ generic transient activity remains separate. The React activity panel displays
 these existing tool cards, including recorded durations and an explicit unknown
 outcome, over the existing LiveView connection.
 
+### Public citation sources
+
+ZAQ may attach optional `sources` to assistant message edits, completions, failures
+that include a partial answer, and canonical assistant display-history messages.
+They describe the numbered references (`[1]`, `[2]`) in the public body. Each
+entry contains an integer `index` from 1 to 9,007,199,254,740,991 (JavaScript's
+maximum safe integer), `type` (`document` or `memory`) and an optional display
+`label`, such as a file name. A supplied label must be nonblank UTF-8 and at most
+256 bytes. ZAQ resolves references, assigns their numbers, and removes internal
+document paths and identities from the public body and source metadata. The
+adapter keeps only `index`, `type` and `label`.
+
+Sources supplement an answer; they never invalidate it. Entries with an invalid
+index, type or label are dropped individually; the first valid entry for an index
+is kept. A `sources` value that is not a proper list is ignored. The remaining
+entries are ordered by index. An update carrying `sources` replaces the previous
+list; omission preserves it, and an empty list clears it. History restores the
+same public facts. The widget shows sources below the answer or failure body,
+displaying supplied labels as-is and using a localized type name when a label
+is absent.
+
 Shared Response uses semantic `type`, `protocol_version: 2`, `request_id`, optional
 `conversation_id`/`message_id` and public `payload`. Map this into the existing UI
 vocabulary while preserving correlation; do not make ZAQ emit widget-private maps.

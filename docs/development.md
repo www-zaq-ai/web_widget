@@ -26,6 +26,8 @@ dependency or running `mix phx.server` does not start widget services.
 | `hello` | Streamed greeting. |
 | `search` | One tool call, result, and streamed answer. |
 | `research` | Two tool calls with independent progress. |
+| `sources` | Answer with numbered references and a source list below it. |
+| `fail sources` | Interrupted answer with sources for the partial response. |
 | `fail` | Tool and message failure, followed by the ability to send again. |
 | `slow` | Slower tool and streaming events. |
 

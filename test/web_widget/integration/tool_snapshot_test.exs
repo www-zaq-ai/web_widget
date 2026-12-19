@@ -1,6 +1,8 @@
 defmodule WebWidget.Integration.ToolSnapshotTest do
   use ExUnit.Case, async: true
 
+  import WebWidget.TestIntegration.ChatHost, only: [apply_host: 3]
+
   alias WebWidget.Conversation.State
   alias WebWidget.Integration.Response
 
@@ -109,18 +111,4 @@ defmodule WebWidget.Integration.ToolSnapshotTest do
       "sequence" => 1,
       "state" => state
     }
-
-  defp apply_host(state, type, payload) do
-    response = %{
-      protocol_version: 2,
-      type: type,
-      conversation_id: "chat",
-      message_id: "transport",
-      payload: payload
-    }
-
-    event = "response." <> (type |> Atom.to_string() |> String.replace("_", "."))
-    assert {:ok, encoded} = Response.encode(event, response, "12")
-    State.apply_event(state, encoded)
-  end
 end

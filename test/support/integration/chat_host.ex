@@ -1,5 +1,22 @@
 defmodule WebWidget.TestIntegration.ChatHost do
   @moduledoc false
+
+  import ExUnit.Assertions, only: [assert: 1]
+
+  alias WebWidget.Conversation.State
+  alias WebWidget.Integration.Response
+
+  @events %{
+    user_message: "response.user_message",
+    typing: "response.typing",
+    message_create: "response.message.create",
+    message_edit: "response.message.edit",
+    message_step: "response.message.step",
+    message_complete: "response.message.complete",
+    message_failed: "response.message.failed",
+    error: "response.error"
+  }
+
   def new(attrs), do: {:ok, attrs}
   def new(nil, opts), do: {:ok, Map.new(opts)}
 
@@ -199,22 +216,19 @@ defmodule WebWidget.TestIntegration.ChatHost do
     )
   end
 
+  def apply_host(state, type, payload) do
+    response = response(%{request_id: "snapshot"}, type, "chat", payload)
+    assert {:ok, encoded} = Response.encode(Map.fetch!(@events, type), response, "12")
+    State.apply_event(state, encoded)
+  end
+
   def delivery(context) do
     %{
       protocol_version: 2,
       consumer: :widget,
       channel_config_id: context.channel_config_id,
       topic: "web_widget:recipient:#{context.channel_config_id}:#{person(context.sender_id)}",
-      events: %{
-        user_message: "response.user_message",
-        typing: "response.typing",
-        message_create: "response.message.create",
-        message_edit: "response.message.edit",
-        message_step: "response.message.step",
-        message_complete: "response.message.complete",
-        message_failed: "response.message.failed",
-        error: "response.error"
-      }
+      events: @events
     }
   end
 

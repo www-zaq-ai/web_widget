@@ -133,6 +133,15 @@ msgstr "تفاصيل الخطأ"
 msgid "Result"
 msgstr "النتيجة"
 
+msgid "Sources"
+msgstr "المصادر"
+
+msgid "Document"
+msgstr "مستند"
+
+msgid "General knowledge"
+msgstr "معرفة عامة"
+
 msgid "Waiting for the tool to return a result…"
 msgstr "بانتظار نتيجة الأداة…"
 

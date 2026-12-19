@@ -178,6 +178,12 @@ body.zaq-widget-page { margin: 0; overflow: hidden; }
 .zaq-conversations button:disabled { opacity: .5; cursor: wait; }
 .zaq-conversations button:focus-visible { outline: 2px solid var(--zaq-widget-primary); outline-offset: -2px; }
 .zaq-conversations > p { font-size: 12px; color: var(--zaq-widget-muted); padding: 8px; }
+.zaq-message-sources { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--zaq-widget-border); list-style: none; }
+.zaq-source { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-width: 0; max-width: 100%; padding: 5px 10px; border: 1px solid var(--zaq-widget-border); border-radius: 8px; background: var(--zaq-widget-composer-background); color: var(--zaq-widget-muted); font-size: 12px; line-height: 1.4; }
+.zaq-source-icon { display: inline-flex; flex-shrink: 0; color: var(--zaq-widget-primary); }
+.zaq-source-icon svg { width: 14px; height: 14px; }
+.zaq-source-index { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.zaq-source-label { min-width: 0; overflow-wrap: anywhere; color: var(--zaq-widget-text); }
 .zaq-message-time { display: block; margin-top: 6px; font-size: 10px; line-height: 1.5; color: var(--zaq-widget-muted); }
 .zaq-message-user .zaq-message-time { text-align: end; }
 .zaq-date-separator { align-self: stretch; display: flex; align-items: center; gap: 14px; margin: 8px 0; color: var(--zaq-widget-muted); font-size: 11px; }
