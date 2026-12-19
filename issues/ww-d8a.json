@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Julien",
   "blocked_by": [],
   "blocks": [],
   "created": "2026-12-19T13:03:50Z",
@@ -7,8 +7,8 @@
   "id": "ww-d8a",
   "labels": [],
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "Patch widget npm audit findings",
   "type": "task",
-  "updated_at": "2026-12-19T13:03:50Z"
+  "updated_at": "2026-12-19T13:04:00Z"
 }
