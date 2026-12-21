@@ -10,11 +10,15 @@
     {
       "text": "The probe now retains the original listener bind and tries IPv4 once when the first IPv6 wildcard page request fails with an address reachability error. Regression coverage exercises guarded redirects, the direct WebSocket handshake, explicit binds, policy errors, listener revalidation, and the shared deadline.",
       "timestamp": "2026-12-21T20:07:02Z"
+    },
+    {
+      "text": "Published 9b630d471cc3a6ab5a281b8c7bbd9de02577fb99 for ZAQ to pin. Readiness suite passed (45 tests); mix precommit passed (379 tests, 0 failures).",
+      "timestamp": "2026-12-21T20:10:28Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Fall back to IPv4 loopback for unreachable IPv6 wildcard readiness",
   "type": "bug",
-  "updated_at": "2026-12-21T20:07:02Z"
+  "updated_at": "2026-12-21T20:10:28Z"
 }
