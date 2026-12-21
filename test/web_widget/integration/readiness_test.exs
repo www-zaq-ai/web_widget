@@ -8,12 +8,16 @@ defmodule WebWidget.Integration.ReadinessTest do
 
   @endpoint WebWidget.TestHost.Endpoint
   @pubsub WebWidget.TestIntegration.PubSub
+  @ipv6_wildcard {0, 0, 0, 0, 0, 0, 0, 0}
+  @ipv6_loopback {0, 0, 0, 0, 0, 0, 0, 1}
 
   setup do
     previous_endpoint = Application.get_env(:web_widget, @endpoint)
+    previous_req_options = Req.default_options()
 
     on_exit(fn ->
       restore(@endpoint, previous_endpoint)
+      Req.default_options(previous_req_options)
     end)
 
     start_supervised!(Supervisor.child_spec({Phoenix.PubSub, name: @pubsub}, id: @pubsub))
@@ -679,6 +683,152 @@ defmodule WebWidget.Integration.ReadinessTest do
              RuntimeBuilder.status(id, [])
   end
 
+  test "IPv6 wildcard falls back to IPv4 loopback for both guarded widget paths" do
+    integration(session: [], transport: [endpoint: @endpoint, widget_path: "/support/chat"])
+    {id, _} = install(%{"same_site" => "None"})
+    report_bind(@ipv6_wildcard, readiness_test_fault: {:force_ssl, "localhost"})
+    observe_readiness_requests(&ipv6_unavailable/1)
+    {:ok, {_, port}} = @endpoint.server_info(:http)
+    authority = "localhost:#{port}"
+    path = "/support/chat/#{id}"
+    session = path <> "/session"
+
+    assert {:ok, result} = RuntimeBuilder.status(id, [])
+    assert result.status == :ready, inspect(result)
+    assert result.checks.cookie_policy.status == :ready
+
+    assert result.verification == %{
+             scope: :local,
+             session_handshake: :not_checked,
+             external_https: :not_checked
+           }
+
+    assert_received {:readiness_request, "::1", ^port, ^path, [^authority], _}
+    assert_received {:readiness_request, "127.0.0.1", ^port, ^path, [^authority], _}
+    assert_received {:readiness_request, "127.0.0.1", ^port, ^session, [^authority], _}
+    refute_received {:readiness_request, _, _, _, _, _}
+  end
+
+  test "fallback also uses IPv4 for a direct session handshake and WebSocket upgrade" do
+    {id, _} = install()
+    report_bind(@ipv6_wildcard)
+    observe_readiness_requests(&ipv6_unavailable/1)
+    path = "/widget/#{id}"
+    session = path <> "/session"
+
+    assert {:ok, %{status: :ready, verification: %{session_handshake: :verified}}} =
+             RuntimeBuilder.status(id, [])
+
+    assert_received {:readiness_request, "::1", _, ^path, _, _}
+    assert_received {:readiness_request, "127.0.0.1", _, ^path, _, _}
+    assert_received {:readiness_request, "127.0.0.1", _, ^session, _, _}
+    assert_received {:readiness_request, "127.0.0.1", _, ^session, _, _}
+    refute_received {:readiness_request, _, _, _, _, _}
+  end
+
+  test "explicit binds and non-address transport errors never trigger fallback" do
+    {id, _} = install(%{"same_site" => "None"})
+    path = "/widget/#{id}"
+
+    for {bind, host, reason} <- [
+          {@ipv6_loopback, "::1", :nxdomain},
+          {{127, 0, 0, 1}, "127.0.0.1", :eaddrnotavail},
+          {@ipv6_wildcard, "::1", :econnrefused},
+          {@ipv6_wildcard, "::1", :timeout}
+        ] do
+      report_bind(bind)
+      observe_readiness_requests(fn request -> {request, %Req.TransportError{reason: reason}} end)
+
+      assert {:ok, result} = RuntimeBuilder.status(id, [])
+      refute result.status == :ready
+      assert_received {:readiness_request, ^host, _, ^path, _, _}
+      refute_received {:readiness_request, _, _, _, _, _}
+    end
+  end
+
+  test "an IPv6 page response never triggers fallback, even when later checks fail" do
+    {id, _} = install(%{"same_site" => "None"})
+    report_bind(@ipv6_wildcard)
+    path = "/widget/#{id}"
+    session = path <> "/session"
+
+    redirect = fn path ->
+      Req.Response.new(status: 301, headers: [{"location", "https://localhost" <> path}])
+    end
+
+    cookie_redirect =
+      Req.Response.put_header(redirect.(path), "set-cookie", "_web_widget_session=unexpected")
+
+    for {page_reply, session_reply, expected_status} <- [
+          {redirect.(path), redirect.(session), :ready},
+          {Req.Response.new(status: 404), nil, :unknown},
+          {redirect.("/wrong-path"), nil, :unknown},
+          {cookie_redirect, nil, :unknown},
+          {redirect.(path), %Req.TransportError{reason: :eaddrnotavail}, :unknown}
+        ] do
+      observe_readiness_requests(fn request ->
+        case request.url.path do
+          ^path -> {request, page_reply}
+          ^session -> {request, session_reply}
+        end
+      end)
+
+      assert {:ok, result} = RuntimeBuilder.status(id, [])
+      assert result.status == expected_status, inspect(result)
+      assert_received {:readiness_request, "::1", _, ^path, _, _}
+
+      if session_reply do
+        assert_received {:readiness_request, "::1", _, ^session, _, _}
+      end
+
+      refute_received {:readiness_request, _, _, _, _, _}
+    end
+  end
+
+  test "fallback revalidates the original bind even if the IPv4 dial address is unchanged" do
+    integration(session: [], transport: [endpoint: @endpoint])
+    {id, _} = install(%{"same_site" => "None"})
+
+    report_bind(@ipv6_wildcard,
+      readiness_test_fault: {:force_ssl, "localhost"},
+      readiness_test_gate: self(),
+      readiness_test_gate_stage: :bootstrap
+    )
+
+    observe_readiness_requests(&ipv6_unavailable/1)
+    task = Task.async(fn -> RuntimeBuilder.status(id, []) end)
+    assert_receive {:readiness_page, request}, 1_000
+    report_bind({0, 0, 0, 0}, readiness_test_fault: {:force_ssl, "localhost"})
+    send(request, :release_readiness_page)
+
+    assert {:ok, result} = Task.await(task)
+    assert result.checks.transport.reason == :transport_unverifiable
+  end
+
+  test "fallback uses the original readiness deadline" do
+    {id, _} = install(%{"same_site" => "None"})
+    report_bind(@ipv6_wildcard, readiness_test_gate: self())
+
+    observe_readiness_requests(fn
+      %{url: %{host: "::1"}} = request ->
+        receive do
+        after
+          25 -> ipv6_unavailable(request)
+        end
+
+      request ->
+        Req.Finch.run(request)
+    end)
+
+    task = Task.async(fn -> RuntimeBuilder.status(id, timeout_ms: 500) end)
+    assert_receive {:readiness_request, "::1", _, _, _, initial_timeout}, 400
+    assert_receive {:readiness_request, "127.0.0.1", _, _, _, fallback_timeout}, 400
+    assert fallback_timeout < initial_timeout
+    assert_receive {:readiness_page, request}, 400
+    assert {:error, :check_timeout} = Task.await(task)
+    send(request, :release_readiness_page)
+  end
+
   test "guarded HTTP needs responding page and session boundaries, not arbitrary errors or cookies" do
     integration(session: [], transport: [endpoint: @endpoint])
     {id, _} = install(%{"same_site" => "None"})
@@ -1047,6 +1197,42 @@ defmodule WebWidget.Integration.ReadinessTest do
   defp gate_pages do
     endpoint_options(readiness_test_gate: self())
   end
+
+  defp report_bind(bind, opts \\ []) do
+    endpoint_options(
+      [
+        adapter: WebWidget.TestHost.ReadinessAdapter,
+        readiness_test_bind: bind
+      ] ++ opts
+    )
+  end
+
+  defp observe_readiness_requests(respond) do
+    observer = self()
+
+    adapter = fn request ->
+      send(observer, {
+        :readiness_request,
+        request.url.host,
+        request.url.port,
+        request.url.path,
+        Req.Request.get_header(request, "host"),
+        request.options.receive_timeout
+      })
+
+      respond.(request)
+    end
+
+    Req.default_options(
+      adapter: WebWidget.TestHost.ReadinessAdapter,
+      plugins: [&Req.Request.put_private(&1, :readiness_test_reply, adapter)]
+    )
+  end
+
+  defp ipv6_unavailable(%{url: %{host: "::1"}} = request),
+    do: {request, %Req.TransportError{reason: :nxdomain}}
+
+  defp ipv6_unavailable(request), do: Req.Finch.run(request)
 
   defp endpoint_options(opts) do
     config = Application.fetch_env!(:web_widget, @endpoint)

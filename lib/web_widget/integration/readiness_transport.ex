@@ -6,6 +6,8 @@ defmodule WebWidget.Integration.ReadinessTransport do
 
   @websocket_guid "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
   @max_page_bytes 1_048_576
+  @ipv4_loopback {127, 0, 0, 1}
+  @ipv6_wildcard {0, 0, 0, 0, 0, 0, 0, 0}
 
   def check(widget, deadline) do
     with {:ok, deployment} <- deployment(),
@@ -38,34 +40,29 @@ defmodule WebWidget.Integration.ReadinessTransport do
   end
 
   defp listener(deployment) do
+    endpoint_pid = Process.whereis(deployment.endpoint)
+
     info =
-      if Process.whereis(deployment.endpoint),
+      if endpoint_pid,
         do: deployment.endpoint.server_info(deployment.scheme),
         else: {:error, :not_started}
 
     case info do
-      {:ok, {ip, port}} ->
+      {:ok, {bind_ip, port}} ->
         host = Keyword.get(deployment.endpoint.config(:url, []), :host, "localhost")
-        ip = loopback(ip)
         origin = URI.to_string(%URI{scheme: to_string(deployment.scheme), host: host, port: port})
 
-        url =
-          URI.to_string(%URI{
-            scheme: to_string(deployment.scheme),
-            host: to_string(:inet.ntoa(ip)),
-            port: port
+        target =
+          Map.merge(deployment, %{
+            bind_ip: bind_ip,
+            port: port,
+            host: host,
+            redirect_origin: redirect_origin(deployment.endpoint),
+            origin: origin,
+            endpoint_pid: endpoint_pid
           })
 
-        {:ok,
-         Map.merge(deployment, %{
-           ip: ip,
-           port: port,
-           host: host,
-           redirect_origin: redirect_origin(deployment.endpoint),
-           origin: origin,
-           url: url,
-           endpoint_pid: Process.whereis(deployment.endpoint)
-         })}
+        {:ok, dial_address(target, loopback(bind_ip))}
 
       _ ->
         {:error, :transport_not_listening}
@@ -76,9 +73,20 @@ defmodule WebWidget.Integration.ReadinessTransport do
     :exit, _ -> {:error, :transport_not_listening}
   end
 
-  defp loopback({0, 0, 0, 0}), do: {127, 0, 0, 1}
-  defp loopback({0, 0, 0, 0, 0, 0, 0, 0}), do: {0, 0, 0, 0, 0, 0, 0, 1}
+  defp loopback({0, 0, 0, 0}), do: @ipv4_loopback
+  defp loopback(@ipv6_wildcard), do: {0, 0, 0, 0, 0, 0, 0, 1}
   defp loopback(ip), do: ip
+
+  defp dial_address(target, ip) do
+    url =
+      URI.to_string(%URI{
+        scheme: to_string(target.scheme),
+        host: to_string(:inet.ntoa(ip)),
+        port: target.port
+      })
+
+    Map.merge(target, %{ip: ip, url: url})
+  end
 
   defp socket_mount(target) do
     mounted =
@@ -95,8 +103,9 @@ defmodule WebWidget.Integration.ReadinessTransport do
 
   defp probe(widget, target, policy, deadline) do
     path = target.prefix <> "/" <> widget.widget_id
+    {target, result} = initial_page(target, path, deadline)
 
-    case page(target, path, deadline) do
+    case result do
       {:ok, response} ->
         if target.scheme == :http and
              (not is_nil(target.proxy) or policy.secure or response.status != 200) do
@@ -107,6 +116,20 @@ defmodule WebWidget.Integration.ReadinessTransport do
 
       {:error, reason} ->
         failure(network_reason(reason))
+    end
+  end
+
+  defp initial_page(target, path, deadline) do
+    case page(target, path, deadline) do
+      {:error, %Req.TransportError{reason: reason}}
+      when target.bind_ip == @ipv6_wildcard and
+             reason in [:nxdomain, :eaddrnotavail, :enetunreach] ->
+        fallback = dial_address(target, @ipv4_loopback)
+        result = with :ok <- current_listener(target), do: page(fallback, path, deadline)
+        {fallback, result}
+
+      result ->
+        {target, result}
     end
   end
 
@@ -211,7 +234,7 @@ defmodule WebWidget.Integration.ReadinessTransport do
   defp current_listener(target) do
     with true <- Process.whereis(target.endpoint) == target.endpoint_pid,
          {:ok, {ip, port}} <- target.endpoint.server_info(target.scheme),
-         true <- loopback(ip) == target.ip and port == target.port do
+         true <- ip == target.bind_ip and port == target.port do
       :ok
     else
       _ -> {:error, :transport_not_listening}
