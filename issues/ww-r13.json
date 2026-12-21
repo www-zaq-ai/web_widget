@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-21T19:57:07Z",
+  "description": "",
+  "id": "ww-r13",
+  "labels": [],
+  "priority": 2,
+  "status": "open",
+  "title": "Fall back to IPv4 loopback for unreachable IPv6 wildcard readiness",
+  "type": "bug",
+  "updated_at": "2026-12-21T19:57:07Z"
+}
