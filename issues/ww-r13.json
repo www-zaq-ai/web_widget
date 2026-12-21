@@ -6,9 +6,15 @@
   "description": "",
   "id": "ww-r13",
   "labels": [],
+  "comments": [
+    {
+      "text": "The probe now retains the original listener bind and tries IPv4 once when the first IPv6 wildcard page request fails with an address reachability error. Regression coverage exercises guarded redirects, the direct WebSocket handshake, explicit binds, policy errors, listener revalidation, and the shared deadline.",
+      "timestamp": "2026-12-21T20:07:02Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "Fall back to IPv4 loopback for unreachable IPv6 wildcard readiness",
   "type": "bug",
-  "updated_at": "2026-12-21T19:57:20Z"
+  "updated_at": "2026-12-21T20:07:02Z"
 }
